@@ -1,0 +1,21 @@
+<% const names = { sending: 'Отправляется', paused: 'На паузе', done: 'Завершена', cancelled: 'Отменена' }; const kinds = { digest: 'Дайджест', article: 'Статья' }; %>
+<% if (!list.length) { %><div class="empty">Рассылок пока не было.</div><% } else { %>
+<table class="table"><thead><tr><th>Письмо</th><th style="width:24%">Прогресс</th><th>Открыли</th><th>Перешли</th><th>Статус</th><th></th></tr></thead><tbody>
+<% list.forEach(c => { const done = c.sent + c.failed; const pct = c.total ? Math.round(done / c.total * 100) : 100; %>
+<tr <%= c.status === 'sending' ? 'data-campaign-sending' : '' %>>
+  <td><span class="tag tag-light"><%= kinds[c.kind] || c.kind %></span> <a class="strong" href="/admin/mail/campaigns/<%= c.id %>"><%= c.subject %></a><div class="sub"><%= u.formatDate(c.created_at) %> <%= c.created_at.slice(11, 16) %><% if (c.article_id) { %> · <a href="/admin/articles/<%= c.article_id %>">статья</a><% } %></div></td>
+  <td><div class="progress"><div class="progress-bar <%= c.status === 'done' ? 'done' : '' %>" style="width:<%= pct %>%"></div></div>
+    <div class="sub" style="margin-top:4px">отправлено <%= c.sent %> из <%= c.total %><%= c.failed ? `, ошибок ${c.failed}` : '' %></div></td>
+  <% if (c.stats) { %>
+  <td class="nowrap"><b><%= c.stats.opened %></b> <span class="sub"><%= c.stats.openRate %>%</span></td>
+  <td class="nowrap"><b><%= c.stats.clicked %></b> <span class="sub"><%= c.stats.clickRate %>%</span><% if (c.stats.clicks > c.stats.clicked) { %><div class="sub"><%= c.stats.clicks %> перех.</div><% } %></td>
+  <% } else { %><td class="sub" colspan="2">не отслеживалась</td><% } %>
+  <td><span class="badge badge-<%= c.status === 'done' ? 'published' : c.status === 'sending' ? 'scheduled' : c.status === 'paused' ? 'draft' : 'hidden' %>"><%= names[c.status] || c.status %></span></td>
+  <td class="nowrap actions"><a href="/admin/mail/campaigns/<%= c.id %>">Статистика</a>
+    <% if (c.status === 'sending') { %><form method="post" action="/admin/mail/campaigns/<%= c.id %>/pause" style="display:inline"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="link">Пауза</button></form><% } %>
+    <% if (c.status === 'paused') { %><form method="post" action="/admin/mail/campaigns/<%= c.id %>/resume" style="display:inline"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="link">Продолжить</button></form><% } %>
+    <% if (c.status === 'sending' || c.status === 'paused') { %><form method="post" action="/admin/mail/campaigns/<%= c.id %>/cancel" style="display:inline" data-confirm="Отменить рассылку? Неотправленные письма не уйдут."><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="link danger">Отменить</button></form><% } %>
+  </td>
+</tr>
+<% }) %></tbody></table>
+<% } %>

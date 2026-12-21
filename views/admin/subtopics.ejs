@@ -1,0 +1,48 @@
+<%- include('_head') %>
+<div class="page-top">
+  <h1>Подтемы</h1>
+  <a class="btn btn-primary" href="/admin/subtopics/new<%= topicId ? '?topic=' + topicId : '' %>">+ Добавить подтему</a>
+</div>
+<div class="panel">
+  <form class="filters" method="get">
+    <input type="search" name="q" value="<%= q %>" placeholder="Поиск по названию, H1 или URL подтемы" id="sub-q" autocomplete="off">
+    <label class="select-sm"><select name="topic" onchange="this.form.submit()">
+      <option value="">Все темы</option>
+      <% topics.forEach(t => { %><option value="<%= t.id %>" <%= topicId === t.id ? 'selected' : '' %>><%= t.name %></option><% }) %>
+    </select></label>
+    <button class="btn" type="submit">Найти</button>
+    <% if (q || topicId) { %><a href="/admin/subtopics">Сбросить</a><% } %>
+  </form>
+  <% if (q) { %><p class="hint">Найдено подтем: <b><%= subtopics.length %></b></p><% } %>
+  <% if (!subtopics.length) { %><div class="empty"><%= q ? 'По запросу «' + q + '» подтемы не найдены.' : 'Подтем пока нет.' %></div><% } else { %>
+  <div class="table-scroll">
+  <table class="table">
+    <thead><tr><th>Основная тема</th><th>Подтема</th><th>URL</th><th>Статей</th><th>Порядок</th><th>Показ</th><th></th></tr></thead>
+    <tbody>
+    <% subtopics.forEach(s => { %>
+      <tr data-search="<%= (s.name + ' ' + (s.h1 || '') + ' ' + s.slug + ' ' + s.topic_name).toLowerCase() %>">
+        <td><a href="/admin/topics/<%= s.topic_id %>"><%= s.topic_name %></a></td>
+        <td><a class="strong" href="/admin/subtopics/<%= s.id %>"><%= s.name %></a></td>
+        <td><a class="sub" href="<%= s.url %>" target="_blank"><%= s.url %></a></td>
+        <td><%= s.published_count %> / <%= s.article_count %></td>
+        <td><%= s.sort_order %></td>
+        <td><%= s.is_visible ? '✓' : '— Скрыта' %></td>
+        <td class="actions"><a href="/admin/subtopics/<%= s.id %>">Изменить</a></td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table>
+  </div>
+  <% } %>
+</div>
+<script>
+// Мгновенная фильтрация строк при вводе (Enter — поиск на сервере)
+(function () {
+  var q = document.getElementById('sub-q'); if (!q) return;
+  q.addEventListener('input', function () {
+    var v = q.value.trim().toLowerCase();
+    document.querySelectorAll('tr[data-search]').forEach(function (tr) { tr.style.display = !v || tr.dataset.search.indexOf(v) !== -1 ? '' : 'none'; });
+  });
+})();
+</script>
+<%- include('_foot') %>

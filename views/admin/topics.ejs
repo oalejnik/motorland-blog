@@ -1,0 +1,27 @@
+<%- include('_head') %>
+<div class="page-top">
+  <h1>Темы блога</h1>
+  <a class="btn btn-primary" href="/admin/topics/new">+ Добавить тему</a>
+</div>
+<div class="panel">
+  <p class="hint">Порядок вывода тем меняется перетаскиванием строк (сохраняется сразу) или полем «Порядок» в карточке темы.</p>
+  <div class="table-scroll">
+  <table class="table" data-sort-url="/admin/topics-order">
+    <thead><tr><th style="width:30px"></th><th>Тема</th><th>URL</th><th>Подтемы</th><th>Статей</th><th>Показ</th><th></th></tr></thead>
+    <tbody data-sortable-rows>
+    <% topics.forEach(t => { const subs = subtopics.filter(s => s.topic_id === t.id); %>
+      <tr data-id="<%= t.id %>">
+        <td class="drag">⋮⋮</td>
+        <td><a class="strong" href="/admin/topics/<%= t.id %>"><%= t.name %></a><% if (t.short_description) { %><div class="sub"><%= u.truncate(t.short_description, 90) %></div><% } %></td>
+        <td><a class="sub" href="<%= t.url %>" target="_blank"><%= t.url %></a></td>
+        <td><% subs.forEach(s => { %><a class="tag tag-light" href="/admin/subtopics/<%= s.id %>"><%= s.name %></a> <% }) %><a class="tag tag-add" href="/admin/subtopics/new?topic=<%= t.id %>">+ подтема</a></td>
+        <td><a href="/admin/articles?topic=<%= t.id %>"><%= t.published_count %> / <%= t.article_count %></a></td>
+        <td><%= t.is_visible ? '✓ Видна' : '— Скрыта' %><% if (t.is_visible && !t.show_in_sidebar) { %><div class="sub">не в правой колонке</div><% } %></td>
+        <td class="actions nowrap"><a href="/admin/topics/<%= t.id %>">Изменить</a> <a href="/admin/articles/new?topic=<%= t.id %>">+ Статья</a> <a href="/admin/articles/ai?topic=<%= t.id %>">✦ С DeepSeek</a></td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table>
+  </div>
+</div>
+<%- include('_foot') %>

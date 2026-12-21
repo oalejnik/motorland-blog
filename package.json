@@ -1,0 +1,39 @@
+{
+  "name": "motorland-blog",
+  "version": "2.4.1",
+  "description": "Блог Моторлэнд с админ-панелью",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "seed": "node scripts/seed.js",
+    "dev": "node --watch server.js",
+    "demo-covers": "node scripts/update-demo-covers.js"
+  },
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@editorjs/editorjs": "^2.31.7",
+    "@editorjs/header": "^2.8.9",
+    "@editorjs/list": "^2.0.9",
+    "@editorjs/table": "^2.4.6",
+    "bcryptjs": "^3.0.3",
+    "cookie-parser": "^1.4.7",
+    "ejs": "^7.0.2",
+    "express": "^5.3.0",
+    "mammoth": "^1.13.1",
+    "marked": "^18.4.0",
+    "multer": "^2.5.0",
+    "nodemailer": "^10.6.3",
+    "sanitize-html": "^2.18.2",
+    "sax": "^1.6.1",
+    "turndown": "^7.2.5",
+    "turndown-plugin-gfm": "^1.0.2"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "private": true,
+  "optionalDependencies": {
+    "better-sqlite3": "^13.2.0"
+  }
+}

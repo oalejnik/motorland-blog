@@ -1,0 +1,25 @@
+<%- include('_head') %>
+<main class="container layout">
+  <div class="content">
+    <header class="page-head">
+      <h1><%= h1 %></h1>
+      <% if (description) { %><p class="page-lead"><%= description %></p><% } %>
+      <% if (subtopics && subtopics.length) { %>
+      <nav class="ml-tabs subtopic-tabs" aria-label="Подтемы">
+        <a class="ml-tab<%= !subtopic ? ' is-active' : '' %>" href="<%= u.topicUrl(topic) %>"<%- !subtopic ? ' aria-current="page"' : '' %>>Все статьи</a>
+        <% subtopics.forEach(st => { const act = subtopic && subtopic.id === st.id; %><a class="ml-tab<%= act ? ' is-active' : '' %>" href="<%= st.url %>"<%- act ? ' aria-current="page"' : '' %>><%= st.name %> <span class="ml-tab__count"><%= st.published_count %></span></a><% }) %>
+      </nav>
+      <% } %>
+    </header>
+    <% if (list.length) { %>
+    <div class="card-list">
+      <% list.forEach(a => { %><%- include('_card', { a }) %><% }) %>
+    </div>
+    <%- include('_pager') %>
+    <% } else { %>
+    <div class="empty">Статей пока нет — загляните позже.</div>
+    <% } %>
+  </div>
+  <%- include('_sidebar') %>
+</main>
+<%- include('_foot') %>

@@ -1,0 +1,56 @@
+<%- include('_head') %>
+<form method="post" action="/admin/topics/<%= item.id || 'new' %>" class="form-stack" data-slug-form>
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <div class="page-top">
+    <h1><%= item.id ? item.name : 'Новая тема' %></h1>
+    <div class="page-actions">
+      <a class="btn" href="/admin/topics">← К списку</a>
+      <% if (item.id) { %><a class="btn" href="<%= u.blogUrl(item.slug + '/') %>" target="_blank">Открыть ↗</a><% } %>
+      <button class="btn btn-primary" type="submit">Сохранить</button>
+    </div>
+  </div>
+  <% if (Object.keys(errors).length) { %><div class="alert">Проверьте поля, отмеченные красным.</div><% } %>
+  <div class="form-cols">
+    <div>
+      <section class="panel">
+        <h2>Основное</h2>
+        <label class="field <%= errors.name ? 'has-error' : '' %>"><span>Название темы *</span><input name="name" value="<%= item.name %>" required data-slug-source data-fallback="h1"><% if (errors.name) { %><em class="error"><%= errors.name %></em><% } %></label>
+        <label class="field"><span>H1</span><input name="h1" value="<%= item.h1 %>" placeholder="Если пусто — как название"></label>
+        <label class="field <%= errors.slug ? 'has-error' : '' %>"><span>URL</span>
+          <div class="input-prefix"><b><%= u.blogUrl() %></b><input name="slug" value="<%= item.slug %>" data-slug-target <%= item.id ? 'data-slug-locked' : '' %> pattern="[a-z0-9\-]+" title="латиница, цифры и дефис"><b>/</b></div>
+          <% if (errors.slug) { %><em class="error"><%= errors.slug %></em><% } else { %><em class="hint">Заполняется автоматически из названия. Только латиница, цифры и дефис.</em><% } %>
+        </label>
+        <label class="field"><span>Краткое описание темы</span><textarea name="short_description" rows="4"><%= item.short_description %></textarea><em class="hint">Выводится под H1 на странице темы.</em></label>
+      </section>
+      <%- include('_seo', { serpUrl: u.blogUrl((item.slug || '…') + '/') }) %>
+    </div>
+    <div>
+      <section class="panel">
+        <h2>Вывод</h2>
+        <label class="switch"><input type="checkbox" name="is_visible" value="1" <%= item.is_visible ? 'checked' : '' %>><span></span>Показывать тему</label>
+        <label class="switch"><input type="checkbox" name="show_in_sidebar" value="1" <%= item.show_in_sidebar ? 'checked' : '' %>><span></span>В правой колонке</label>
+        <label class="field"><span>Порядок вывода</span><input type="number" name="sort_order" value="<%= item.sort_order %>"><em class="hint">Меньше — выше.</em></label>
+        <label class="field"><span>Цвет метки на сайте</span><select name="tag_tone">
+          <option value="" <%= item.tag_tone !== 'red' ? 'selected' : '' %>>Голубая (как у всех тем)</option>
+          <option value="red" <%= item.tag_tone === 'red' ? 'selected' : '' %>>Красная — выделить тему</option>
+        </select><em class="hint">Метка с названием темы на карточках статей.</em></label>
+      </section>
+      <% if (item.id) { %>
+      <section class="panel">
+        <div class="panel-head"><h2>Подтемы</h2><a href="/admin/subtopics/new?topic=<%= item.id %>">+ Добавить</a></div>
+        <% if (subtopics && subtopics.length) { %>
+        <ul class="plain-list"><% subtopics.forEach(s => { %><li><a href="/admin/subtopics/<%= s.id %>"><%= s.name %></a> <span class="sub"><%= s.article_count %> ст.</span></li><% }) %></ul>
+        <% } else { %><p class="hint">Подтем пока нет.</p><% } %>
+      </section>
+      <% } %>
+    </div>
+  </div>
+</form>
+<% if (item.id) { %>
+<form method="post" action="/admin/topics/<%= item.id %>/delete" class="danger-zone" data-confirm="Удалить тему «<%= item.name %>»?">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <button class="btn btn-danger" type="submit">Удалить тему</button>
+  <span class="hint">Удалить можно только тему без статей и подтем.</span>
+</form>
+<% } %>
+<%- include('_foot') %>

@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Вход — админ-панель блога</title>
+  <link rel="stylesheet" href="/static/admin/admin.css">
+</head>
+<body class="login-page">
+  <form class="login-box" method="post" action="/admin/login">
+    <div class="admin-logo"><img src="/static/img/logo.webp" alt="Моторлэнд"><span>Блог · админ-панель</span></div>
+    <h1>Вход</h1>
+    <% if (error) { %><div class="alert"><%= error %></div><% } %>
+    <input type="hidden" name="next" value="<%= next %>">
+    <label class="field"><span>Логин</span><input name="username" autocomplete="username" required autofocus></label>
+    <label class="field"><span>Пароль</span><input type="password" name="password" autocomplete="current-password" required></label>
+    <button class="btn btn-primary btn-block" type="submit">Войти</button>
+  </form>
+</body>
+</html>

@@ -1,0 +1,98 @@
+<%- include('_head') %>
+<% const days = ['', 'понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота', 'воскресенье']; %>
+<form method="post" action="/admin/mail" class="form-stack">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <div class="page-top"><h1>E-mail рассылка</h1><button class="btn btn-primary" type="submit">Сохранить</button></div>
+
+  <div class="stats" style="grid-template-columns: repeat(3, 1fr)">
+    <a class="stat" href="/admin/subscribers?status=active"><b><%= counts.active || 0 %></b><span>активных подписчиков</span></a>
+    <a class="stat" href="/admin/subscribers?status=pending"><b><%= counts.pending || 0 %></b><span>не подтвердили адрес</span></a>
+    <a class="stat" href="/admin/subscribers?status=unsubscribed"><b><%= counts.unsub || 0 %></b><span>отписались</span></a>
+  </div>
+  <% if (!st.configured) { %><div class="alert">Почта ещё не настроена: письма не отправляются, а новые подписчики добавляются сразу, без подтверждения. Заполните настройки SMTP ниже.</div><% } %>
+  <% if (st.lastError) { %><div class="alert">Последняя ошибка отправки: <%= st.lastError %></div><% } %>
+
+  <section class="panel">
+    <h2>Почтовый сервер (SMTP)</h2>
+    <div class="grid-2">
+      <label class="field"><span>Сервер SMTP</span><input name="smtp_host" value="<%= s.smtp_host %>" placeholder="mail.motorland.by"></label>
+      <div class="grid-2">
+        <label class="field"><span>Порт</span><input type="number" name="smtp_port" value="<%= s.smtp_port %>" id="smtp_port"></label>
+        <label class="switch" style="margin-top:30px"><input type="checkbox" name="smtp_secure" value="1" id="smtp_secure" <%= s.smtp_secure === '1' ? 'checked' : '' %>><span></span>SSL/TLS</label>
+      </div>
+      <label class="field"><span>Логин</span><input name="smtp_user" value="<%= s.smtp_user %>" placeholder="blog@motorland.by" autocomplete="off"></label>
+      <label class="field"><span>Пароль</span><input type="password" name="smtp_pass" value="<%= s.smtp_pass ? '••••••••' : '' %>" autocomplete="new-password"><em class="hint">Хранится на сервере блога. Чтобы сменить — введите новый.</em></label>
+      <label class="field"><span>Имя отправителя</span><input name="mail_from_name" value="<%= s.mail_from_name %>"></label>
+      <label class="field"><span>Адрес отправителя</span><input name="mail_from_email" value="<%= s.mail_from_email %>" placeholder="blog@motorland.by"><em class="hint">Должен принадлежать вашему домену и совпадать с ящиком, иначе письма уйдут в спам.</em></label>
+      <label class="field"><span>Адрес для ответов (необязательно)</span><input name="mail_reply_to" value="<%= s.mail_reply_to %>" placeholder="info@motorland.by"></label>
+      <label class="field"><span>Скорость отправки, писем в минуту</span><input type="number" min="1" max="600" name="mail_rate_per_minute" value="<%= s.mail_rate_per_minute %>"><em class="hint">Узнайте лимит у администратора почты. 20 в минуту = 1200 в час.</em></label>
+    </div>
+    <p class="hint">Обычно: порт <b>465</b> с SSL/TLS или порт <b>587</b> без него (шифрование включится автоматически, STARTTLS). Для доставки во «Входящие» у домена должны быть настроены записи SPF, DKIM и DMARC.</p>
+    <div class="inline-form">
+      <input type="email" name="test_to" placeholder="Ваш e-mail для тестового письма" style="max-width:320px">
+      <button class="btn" type="submit" name="_test" value="1">Сохранить и отправить тестовое письмо</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Подписка</h2>
+    <label class="switch"><input type="checkbox" name="double_optin" value="1" <%= s.double_optin === '1' ? 'checked' : '' %>><span></span>Двойное подтверждение подписки</label>
+    <p class="hint">После ввода адреса человеку приходит письмо со ссылкой «Подтвердить подписку». Рассылки получают только подтвердившие. Это защищает от чужих и несуществующих адресов и подтверждает согласие на получение писем.</p>
+    <div class="grid-2">
+      <label class="field"><span>Тема письма подтверждения</span><input name="confirm_subject" value="<%= s.confirm_subject %>"></label>
+      <div class="field"><span>&nbsp;</span><a class="btn" href="/admin/mail/preview?type=confirm" target="_blank">Посмотреть письмо подтверждения ↗</a></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><h2>Еженедельный дайджест</h2>
+      <label class="switch"><input type="checkbox" name="digest_enabled" value="1" <%= s.digest_enabled === '1' ? 'checked' : '' %>><span></span>Отправлять автоматически</label></div>
+    <div class="grid-2">
+      <div class="grid-2">
+        <label class="field"><span>День недели</span><select name="digest_weekday"><% for (let d = 1; d <= 7; d++) { %><option value="<%= d %>" <%= String(d) === s.digest_weekday ? 'selected' : '' %>><%= days[d] %></option><% } %></select></label>
+        <label class="field"><span>Время</span><select name="digest_hour"><% for (let h = 0; h < 24; h++) { %><option value="<%= h %>" <%= String(h) === s.digest_hour ? 'selected' : '' %>><%= String(h).padStart(2, '0') %>:00</option><% } %></select></label>
+      </div>
+      <label class="field"><span>Максимум статей в письме</span><input type="number" min="1" max="20" name="digest_max" value="<%= s.digest_max %>"></label>
+      <label class="field"><span>Тема письма</span><input name="digest_subject" value="<%= s.digest_subject %>"></label>
+      <label class="field"><span>Вступление</span><input name="digest_intro" value="<%= s.digest_intro %>"></label>
+    </div>
+    <p class="hint">В дайджест попадают статьи, опубликованные после прошлого дайджеста (не старше 7 дней), кроме разосланных отдельным письмом. Если новых статей нет, письмо не отправляется. Сейчас в очереди на дайджест: <b><%= digestCount %></b>.<% if (s.digest_last_sent) { %> Последний дайджест: <%= u.formatDate(s.digest_last_sent) %> в <%= s.digest_last_sent.slice(11) %>.<% } %></p>
+    <div class="page-actions">
+      <a class="btn" href="/admin/mail/preview?type=digest" target="_blank">Предпросмотр дайджеста ↗</a>
+      <button class="btn" type="submit" form="digest-now" data-confirm-btn="Разослать дайджест всем активным подписчикам сейчас?" <%= digestCount ? '' : 'disabled' %>>Отправить дайджест сейчас</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Письма об отдельных статьях</h2>
+    <p class="hint">В редакторе статьи есть кнопка «Отправить подписчикам». Письмо (обложка, заголовок, описание, кнопка «Читать статью») уходит только по нажатию кнопки и с подтверждением. Для неопубликованной статьи кнопка планирует отправку на момент публикации.</p>
+  </section>
+</form>
+<form id="digest-now" method="post" action="/admin/mail/digest"><input type="hidden" name="_csrf" value="<%= csrf %>"></form>
+
+<section class="panel" id="campaigns">
+  <h2>Рассылки и аналитика</h2>
+  <div class="stats mail-stats">
+    <div class="stat"><b><%= sum.sent %></b><span>писем доставлено за <%= sum.days %> дней</span></div>
+    <div class="stat"><b><%= sum.opened %> <small><%= sum.openRate %>%</small></b><span>открыли письмо</span></div>
+    <div class="stat"><b><%= sum.clicked %> <small><%= sum.clickRate %>%</small></b><span>перешли по ссылке</span></div>
+    <div class="stat"><b><%= sum.clicks %></b><span>всего переходов</span></div>
+    <div class="stat"><b><%= sum.ctor %>%</b><span>перешли из открывших</span></div>
+  </div>
+  <% if (!tracking) { %><p class="tg-status err">Аналитика сейчас выключена: адрес сайта <b><%= siteUrl %></b> недоступен из интернета, поэтому отметки об открытиях и переходах не дойдут до блога. Она включится сама для новых рассылок, когда в настройке сервера <code>SITE_URL</code> будет указан публичный адрес (например, <code>https://blog.motorland.by</code>).</p><% } %>
+  <p class="hint">Открытия считаются по невидимой картинке в письме: если у человека отключены картинки, открытие засчитается только при переходе по ссылке. Почта Apple и некоторые корпоративные антивирусы сами загружают картинки и проверяют ссылки, поэтому цифры приблизительные — сравнивайте рассылки между собой.</p>
+  <div id="campaigns-box"><%- include('_campaigns', { list: st.campaigns }) %></div>
+</section>
+<script>
+(function () {
+  function busy() { return !!document.querySelector('[data-campaign-sending]'); }
+  function poll() {
+    if (!busy()) return;
+    fetch('/admin/mail/campaigns-html').then(function (r) { return r.text(); }).then(function (h) { document.getElementById('campaigns-box').innerHTML = h; setTimeout(poll, 2000); });
+  }
+  setTimeout(poll, 2000);
+  var port = document.getElementById('smtp_port'), sec = document.getElementById('smtp_secure');
+  port.addEventListener('change', function () { if (port.value === '465') sec.checked = true; if (port.value === '587' || port.value === '25') sec.checked = false; });
+})();
+</script>
+<%- include('_foot') %>

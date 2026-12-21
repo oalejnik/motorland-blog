@@ -1,0 +1,87 @@
+<%- include('_head') %>
+<div class="page-top"><h1>Товарный фид</h1></div>
+<div class="stats" style="grid-template-columns: repeat(3, 1fr)">
+  <div class="stat"><b id="st-total"><%= st.total.toLocaleString('ru-RU') %></b><span>товаров в базе блога</span></div>
+  <div class="stat"><b id="st-avail"><%= st.available.toLocaleString('ru-RU') %></b><span>в наличии</span></div>
+  <div class="stat"><b style="font-size:18px" id="st-last"><%= st.lastImport ? new Date(st.lastImport).toLocaleString('ru-RU', { timeZone: process.env.TZ }) : '—' %></b><span>последнее успешное обновление<%= st.lastDuration ? ` (${st.lastDuration} с)` : '' %></span></div>
+</div>
+
+<section class="panel feed-progress" id="feed-progress" <%= st.running || st.progress.stage === 'error' || st.progress.stage === 'done' ? '' : 'hidden' %>>
+  <div class="panel-head"><h2 id="fp-title">Загрузка фида</h2><span class="sub" id="fp-time"></span></div>
+  <div class="progress"><div class="progress-bar" id="fp-bar"></div></div>
+  <div class="fp-details"><span id="fp-stage"></span><span id="fp-numbers"></span></div>
+  <div class="alert" id="fp-error" hidden></div>
+</section>
+<% if (!st.running && st.lastError && st.progress.stage !== 'error') { %><div class="alert">Последняя ошибка: <%= st.lastError %></div><% } %>
+
+<form method="post" action="/admin/feed" class="panel">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <h2>Источник</h2>
+  <label class="field"><span>Адрес фида (YML/XML)</span><input name="feed_url" value="<%= s.feed_url %>" placeholder="https://motorland.by/feed.xml"><em class="hint">Ссылка на фид (можно сжатый .gz) или путь к файлу на сервере. Поддерживаются кодировки UTF-8 и windows-1251. Демо-фид для проверки: <code>scripts/sample-feed.xml</code></em></label>
+  <div class="grid-2">
+    <label class="field"><span>Обновлять каждые, часов</span><input type="number" step="0.5" min="0" max="168" name="feed_interval_hours" value="<%= s.feed_interval_hours %>"><em class="hint">0 — только вручную. Цены и наличие в статьях берутся из последней успешной загрузки.</em></label>
+    <label class="field"><span>Валюта в карточках</span><input name="currency_label" value="<%= s.currency_label %>"></label>
+  </div>
+
+  <h2 style="margin-top:10px">Корзина</h2>
+  <label class="field"><span>Скрипт корзины основного сайта</span><input name="cart_script_url" value="<%= s.cart_script_url %>" placeholder="https://motorland.by/js/cart.js"><em class="hint">Файл, в котором объявлена функция <code>addToCart(id)</code>. Подключается на всех страницах блога. Если функция недоступна, кнопка «В корзину» откроет страницу товара на сайте.</em></label>
+  <div class="grid-2">
+    <label class="field"><span>Что передавать в addToCart(id)</span>
+      <select name="cart_id_field">
+        <option value="id" <%= s.cart_id_field !== 'vendor_code' ? 'selected' : '' %>>id предложения — атрибут offer id (например 11981903)</option>
+        <option value="vendor_code" <%= s.cart_id_field === 'vendor_code' ? 'selected' : '' %>>артикул — vendorCode (например 21534162)</option>
+      </select>
+    </label>
+    <label class="field"><span>Заголовок блока по умолчанию</span><input name="products_title" value="<%= s.products_title %>"></label>
+  </div>
+  <div class="page-actions">
+    <button class="btn btn-primary" type="submit" name="_import" value="1" id="btn-import" <%= st.running ? 'disabled' : '' %>>Сохранить и загрузить товары</button>
+    <button class="btn" type="submit">Только сохранить</button>
+  </div>
+  <p class="hint" style="margin-top:12px">Пока идёт загрузка, статьи показывают товары из предыдущей версии. Если фид окажется недоступным или повреждённым, старые товары останутся.</p>
+</form>
+
+<script>
+(function () {
+  var running = <%- JSON.stringify(st.running) %>;
+  var STAGES = { connect: 'Подключение к серверу фида…', download: 'Скачивание и разбор фида…', save: 'Сохранение товаров в базу…', done: 'Готово', error: 'Ошибка загрузки', idle: '' };
+  var box = document.getElementById('feed-progress'), bar = document.getElementById('fp-bar');
+  function mb(b) { return (b / 1048576).toFixed(1).replace('.', ',') + ' МБ'; }
+  function fmt(n) { return Number(n).toLocaleString('ru-RU'); }
+  function draw(st) {
+    var p = st.progress;
+    if (p.stage === 'idle') return;
+    box.hidden = false;
+    document.getElementById('fp-stage').textContent = STAGES[p.stage] || '';
+    var pct = null;
+    if (p.stage === 'done') pct = 100;
+    else if (p.stage === 'save') pct = 99;
+    else if (p.totalBytes) pct = Math.min(98, Math.round(p.bytes / p.totalBytes * 100));
+    bar.classList.toggle('indeterminate', pct === null && st.running);
+    bar.classList.toggle('error', p.stage === 'error');
+    bar.classList.toggle('done', p.stage === 'done');
+    bar.style.width = pct === null ? '' : pct + '%';
+    var parts = [];
+    if (p.offers) parts.push('предложений: ' + fmt(p.offers));
+    if (p.bytes) parts.push(mb(p.bytes) + (p.totalBytes ? ' из ' + mb(p.totalBytes) : ''));
+    if (pct !== null && p.stage !== 'done') parts.unshift(pct + '%');
+    document.getElementById('fp-numbers').textContent = parts.join(' · ');
+    document.getElementById('fp-time').textContent = p.elapsed ? (st.running ? 'идёт ' : 'заняло ') + p.elapsed + ' с' : '';
+    document.getElementById('fp-title').textContent = p.stage === 'done' ? 'Фид загружен' : p.stage === 'error' ? 'Фид не загружен' : 'Загрузка фида';
+    var err = document.getElementById('fp-error');
+    err.hidden = p.stage !== 'error'; err.textContent = p.message || '';
+    document.getElementById('st-total').textContent = fmt(st.total);
+    document.getElementById('st-avail').textContent = fmt(st.available);
+    document.getElementById('btn-import').disabled = st.running;
+  }
+  function poll() {
+    fetch('/admin/api/feed/status').then(function (r) { return r.json(); }).then(function (st) {
+      draw(st);
+      if (st.running) setTimeout(poll, 1000);
+      else if (running) { running = false; if (st.progress.stage === 'done') document.getElementById('st-last').textContent = new Date(st.lastImport).toLocaleString('ru-RU'); }
+    }).catch(function () { setTimeout(poll, 3000); });
+  }
+  poll();
+})();
+</script>
+<%- include('_foot') %>

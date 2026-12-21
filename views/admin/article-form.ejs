@@ -1,0 +1,227 @@
+<%- include('_head') %>
+<%
+  const curTopic = topics.find(t => t.id === Number(item.topic_id));
+  const curSub = subtopics.find(s => s.id === Number(item.subtopic_id));
+  const prefix = u.blogUrl((curTopic ? curTopic.slug : '…') + '/' + (curSub ? curSub.slug + '/' : ''));
+  const relatedList = (item.related_ids || []).map(id => allArticles.find(a => a.id === id)).filter(Boolean);
+  const imgField = (name, value, label) => `
+    <div class="img-field${value ? ' has-image' : ''}" data-img-field>
+      <input type="hidden" name="${name}" value="${u.escapeHtml(value)}">
+      <div class="img-preview">${value ? `<img src="${u.escapeHtml(value)}" alt="">` : '<span>Изображение не выбрано</span>'}</div>
+      <div class="img-actions">
+        <label class="btn btn-sm"><input type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" hidden><span data-label-empty>Загрузить</span><span data-label-full>Заменить</span></label>
+        <button type="button" class="btn btn-sm btn-ghost-danger" data-img-remove>Удалить</button>
+      </div>
+    </div>`;
+%>
+<form method="post" action="/admin/articles/<%= item.id || 'new' %>" class="form-stack" id="article-form" data-slug-form>
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <input type="hidden" name="body_json" id="body_json" value="<%= item.body_json %>">
+  <input type="hidden" name="_after" value="">
+  <div class="page-top sticky-top">
+    <h1 class="ellipsis"><%= item.id ? item.title : 'Новая статья' %></h1>
+    <div class="page-actions">
+      <a class="btn" href="/admin/articles">← К списку</a>
+      <% if (item.id) { %><a class="btn" href="/admin/articles/<%= item.id %>/preview" target="_blank">Предпросмотр</a><% } %>
+      <% if (item.id && typeof isPublished !== 'undefined' && isPublished) { %><a class="btn" href="<%= item.url %>" target="_blank">На сайте ↗</a><% } %>
+      <button class="btn" type="submit" data-after="preview">Сохранить и просмотреть</button>
+      <button class="btn btn-primary" type="submit">Сохранить</button>
+    </div>
+  </div>
+  <% if (Object.keys(errors).length) { %><div class="alert">Статья не сохранена: <%= Object.values(errors).join('; ') %>.</div><% } %>
+
+  <div class="form-cols">
+    <div class="col-main">
+      <section class="panel">
+        <h2>Основное</h2>
+        <label class="field <%= errors.title ? 'has-error' : '' %>"><span>Название статьи *</span><input name="title" value="<%= item.title %>" required data-slug-source maxlength="300"><% if (errors.title) { %><em class="error"><%= errors.title %></em><% } %><em class="hint">Используется в карточках, списках и хлебных крошках.</em></label>
+        <label class="field"><span>H1</span><input name="h1" value="<%= item.h1 %>" placeholder="Если пусто — как название статьи" maxlength="300"></label>
+        <label class="field <%= errors.slug ? 'has-error' : '' %>"><span>URL</span>
+          <div class="input-prefix"><b data-url-prefix><%= prefix %></b><input name="slug" value="<%= item.slug %>" data-slug-target <%= item.id ? 'data-slug-locked' : '' %> pattern="[a-z0-9\-]+"><b>/</b></div>
+          <% if (errors.slug) { %><em class="error"><%= errors.slug %></em><% } %>
+        </label>
+        <label class="field"><span>Краткий анонс статьи</span><textarea name="excerpt" rows="3" maxlength="2000"><%= item.excerpt %></textarea><em class="hint">Показывается в карточке статьи и под H1.</em></label>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><h2>Текст статьи</h2><span class="hint">Нажмите «+» слева от строки или Tab, чтобы добавить блок</span></div>
+        <div class="editor-help">
+          <span>Заголовки H2–H4</span><span>Списки</span><span>Изображение</span><span>Таблица</span><span>Важно / Обратите внимание / Совет</span><span>Блок CTA</span><span>Подборка запчастей</span>
+          <span>Выделите текст → <b>Ж</b>, <i>К</i>, ссылка или «Внутренняя ссылка»</span>
+        </div>
+        <div id="editor" class="editor"></div>
+        <p class="hint">Оглавление строится автоматически из заголовков H2 и H3. H1 в тексте не используется — он задаётся полем выше.</p>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><h2>Часто задаваемые вопросы</h2><span class="hint">Выводится в конце статьи с разметкой FAQ</span></div>
+        <div class="faq-list" id="faq-list">
+          <% (item.faqs || []).forEach((f, i) => { %>
+          <div class="faq-row">
+            <div class="faq-fields">
+              <input name="faq_q" value="<%= f.question %>" placeholder="Вопрос">
+              <textarea name="faq_a" rows="3" placeholder="Ответ"><%= f.answer %></textarea>
+            </div>
+            <div class="faq-tools"><button type="button" class="icon-btn" data-move="-1">↑</button><button type="button" class="icon-btn" data-move="1">↓</button><button type="button" class="icon-btn danger" data-remove>✕</button></div>
+          </div>
+          <% }) %>
+        </div>
+        <button type="button" class="btn btn-sm" id="faq-add">+ Добавить вопрос</button>
+      </section>
+
+      <%- include('_seo', { serpUrl: prefix.replace(/^\//, '/') + (item.slug || '…') + '/', aiSeo: aiConfigured }) %>
+
+      <section class="panel">
+        <h2>Open Graph (для соцсетей и мессенджеров)</h2>
+        <div class="grid-2">
+          <div>
+            <label class="field"><span>OG Title</span><input name="og_title" value="<%= item.og_title %>" placeholder="Если пусто — как Title"></label>
+            <label class="field"><span>OG Description</span><textarea name="og_description" rows="3" placeholder="Если пусто — как Description"><%= item.og_description %></textarea></label>
+          </div>
+          <div class="field"><span>OG Image <em class="hint">1200×630, если пусто — главное изображение</em></span><%- imgField('og_image', item.og_image) %></div>
+        </div>
+      </section>
+    </div>
+
+    <div class="col-side">
+      <section class="panel">
+        <h2>Публикация</h2>
+        <div class="status-switch">
+          <% [['draft', 'Черновик'], ['published', 'Опубликовано'], ['hidden', 'Скрыто']].forEach(([v, l]) => { %>
+          <label><input type="radio" name="status" value="<%= v %>" <%= item.status === v ? 'checked' : '' %>><span><%= l %></span></label>
+          <% }) %>
+        </div>
+        <label class="field"><span>Дата публикации</span><input type="datetime-local" name="published_at" value="<%= u.toInputDateTime(item.published_at) %>"><em class="hint">Если дата в будущем, статья появится на сайте автоматически в это время.</em></label>
+      </section>
+
+      <section class="panel">
+        <h2>Рубрика</h2>
+        <label class="field <%= errors.topic_id ? 'has-error' : '' %>"><span>Основная тема *</span>
+          <select name="topic_id" id="topic_id" required>
+            <option value="">— выберите тему —</option>
+            <% topics.forEach(t => { %><option value="<%= t.id %>" data-slug="<%= t.slug %>" <%= Number(item.topic_id) === t.id ? 'selected' : '' %>><%= t.name %></option><% }) %>
+          </select>
+          <% if (errors.topic_id) { %><em class="error"><%= errors.topic_id %></em><% } %>
+        </label>
+        <label class="field <%= errors.subtopic_id ? 'has-error' : '' %>"><span>Подтема</span>
+          <select name="subtopic_id" id="subtopic_id" data-selected="<%= item.subtopic_id || '' %>"></select>
+          <% if (errors.subtopic_id) { %><em class="error"><%= errors.subtopic_id %></em><% } else { %><em class="hint">Показываются только подтемы выбранной темы.</em><% } %>
+        </label>
+      </section>
+
+      <section class="panel">
+        <h2>Главное изображение</h2>
+        <%- imgField('image', item.image) %>
+        <label class="field"><span>ALT главного изображения</span><input name="image_alt" value="<%= item.image_alt %>" placeholder="Что изображено на картинке"></label>
+      </section>
+
+      <section class="panel">
+        <h2>Вывод в блоках</h2>
+        <label class="switch"><input type="checkbox" name="is_popular" value="1" <%= item.is_popular ? 'checked' : '' %> data-toggle="#pop-order"><span></span>Показывать в «Популярное»</label>
+        <label class="field inline-field" id="pop-order" <%= item.is_popular ? '' : 'hidden' %>><span>Позиция</span><input type="number" min="0" name="popular_order" value="<%= item.popular_order || '' %>" placeholder="авто"></label>
+        <label class="switch"><input type="checkbox" name="is_recommended" value="1" <%= item.is_recommended ? 'checked' : '' %>><span></span>Показывать в «Рекомендуем»</label>
+        <label class="switch"><input type="checkbox" name="exclude_from_new" value="1" <%= item.exclude_from_new ? 'checked' : '' %>><span></span>Исключить из «Новые статьи»</label>
+      </section>
+
+      <% const planned = !isPublished; const camp = emailCampaign; const campActive = camp && (camp.status === 'sending' || camp.status === 'paused'); %>
+      <section class="panel email-panel" id="email-panel">
+        <h2>E-mail рассылка</h2>
+        <% if (!mailConfigured) { %>
+          <p class="hint">Почта ещё не настроена — <a href="/admin/mail">настроить</a>. Статья в любом случае попадёт в еженедельный дайджест.</p>
+        <% } else if (!item.id) { %>
+          <p class="hint">Сохраните статью — после этого здесь появится кнопка отправки письма подписчикам.</p>
+        <% } else if (campActive) { %>
+          <p class="tg-status ok">✉ Письмо рассылается: отправлено <%= camp.sent %> из <%= camp.total %> — <a href="/admin/mail/campaigns/<%= camp.id %>">подробнее</a></p>
+        <% } else if (item.email_sent_at) { %>
+          <p class="tg-status ok">✓ Разослано <%= u.formatDate(item.email_sent_at) %> в <%= item.email_sent_at.slice(11, 16) %><% if (camp) { %>: <%= camp.sent %> писем<% if (camp.stats) { %> · открыли <%= camp.stats.opened %> (<%= camp.stats.openRate %>%) · перешли <%= camp.stats.clicked %> (<%= camp.stats.clickRate %>%)<% } %> — <a href="/admin/mail/campaigns/<%= camp.id %>">статистика</a><% } %></p>
+          <button class="btn btn-sm" type="submit" form="email-send" name="again" value="1" data-send-confirm="Письмо об этой статье УЖЕ разослано <%= u.formatDate(item.email_sent_at) %>. Разослать его ещё раз всем подписчикам (<%= subscribersCount %>)?">Разослать повторно</button>
+        <% } else if (item.send_to_email) { %>
+          <p class="tg-status plan">⏱ Письмо уйдёт подписчикам в момент публикации статьи<%= item.status === 'published' ? ' — ' + u.formatDate(item.published_at) + ' в ' + item.published_at.slice(11, 16) : '' %>.</p>
+          <button class="btn btn-sm" type="submit" form="email-cancel">Отменить отправку</button>
+        <% } else { %>
+          <button class="btn btn-send" type="submit" form="email-send" data-send-confirm="<%= planned ? 'Запланировать письмо об этой статье? Оно уйдёт подписчикам (' + subscribersCount + ') в момент публикации.' : 'Разослать письмо об этой статье всем подписчикам (' + subscribersCount + ')? Отменить отправку после начала будет нельзя.' %>"><%= planned ? '⏱ Запланировать письмо подписчикам' : '✉ Отправить подписчикам' %></button>
+          <p class="hint">Подписчиков: <b><%= subscribersCount %></b>. Письмо уходит только по кнопке, один раз.<%= planned ? ' Статья ещё не опубликована — письмо уйдёт в момент публикации.' : '' %> <a href="/admin/mail/preview?type=article&id=<%= item.id %>" target="_blank">Как выглядит письмо ↗</a> Если не отправлять — статья попадёт в еженедельный дайджест.</p>
+        <% } %>
+      </section>
+
+      <section class="panel tg-panel" id="tg-panel">
+        <h2>Telegram</h2>
+        <% if (!tgConfigured) { %>
+          <p class="hint">Бот и канал ещё не настроены — <a href="/admin/telegram">настроить</a>.</p>
+        <% } else if (!item.id) { %>
+          <p class="hint">Сохраните статью — после этого здесь появится кнопка отправки поста в канал.</p>
+        <% } else if (item.tg_sent_at) { %>
+          <p class="tg-status ok">✓ Отправлено <%= u.formatDate(item.tg_sent_at) %> в <%= item.tg_sent_at.slice(11, 16) %></p>
+          <button class="btn btn-sm" type="submit" form="tg-send" name="again" value="1" data-send-confirm="Пост об этой статье УЖЕ отправлен в канал <%= u.formatDate(item.tg_sent_at) %>. Отправить его ещё раз?">Отправить повторно</button>
+        <% } else if (item.send_to_telegram && item.tg_error) { %>
+          <p class="tg-status err">Не отправлено: <%= item.tg_error %><% if (item.tg_attempts >= tgMax) { %> (автоповторы закончились)<% } %></p>
+          <button class="btn btn-sm" type="submit" form="tg-send">Повторить отправку</button>
+          <button class="btn btn-sm" type="submit" form="tg-cancel">Отменить</button>
+        <% } else if (item.send_to_telegram) { %>
+          <p class="tg-status plan">⏱ Пост уйдёт в канал в момент публикации статьи<%= item.status === 'published' ? ' — ' + u.formatDate(item.published_at) + ' в ' + item.published_at.slice(11, 16) : '' %>.</p>
+          <button class="btn btn-sm" type="submit" form="tg-cancel">Отменить отправку</button>
+        <% } else { %>
+          <button class="btn btn-send" type="submit" form="tg-send" data-send-confirm="<%= planned ? 'Запланировать пост в Telegram? Он уйдёт в канал в момент публикации статьи.' : 'Отправить пост об этой статье в Telegram-канал?' %>"><img src="/static/img/telegram.png?v=2" alt="" width="18" height="18"> <%= planned ? 'Запланировать пост в Telegram' : 'Отправить в Telegram' %></button>
+          <p class="hint">Пост: обложка, Title, Description и ссылка на статью. Уходит только по кнопке, один раз.<%= planned ? ' Статья ещё не опубликована — пост уйдёт в момент публикации.' : '' %></p>
+        <% } %>
+        <% if (tgConfigured && !publicSite) { %><p class="tg-status err">Адрес сайта сейчас <b><%= siteUrl %></b> — Telegram не делает такие ссылки кликабельными. <a href="/admin/telegram">Подробнее</a></p><% } %>
+      </section>
+
+      <section class="panel">
+        <h2>Похожие статьи</h2>
+        <p class="hint">Выберите 3–4 материала. Если не выбрать — автоматически покажутся статьи из той же подтемы и темы.</p>
+        <ol class="pick-list" data-sortable data-name="related_ids" data-max="8">
+          <% relatedList.forEach(a => { %><li class="pick-item" data-id="<%= a.id %>"><input type="hidden" name="related_ids" value="<%= a.id %>"><span class="drag">⋮⋮</span><span class="pick-title"><%= a.title %><small><%= a.topic %></small></span><button type="button" class="icon-btn danger" data-remove>✕</button></li><% }) %>
+        </ol>
+        <div class="search-pick" data-target="related_ids">
+          <input type="search" placeholder="Найти статью…" autocomplete="off">
+          <div class="search-pick-results"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+</form>
+
+<% if (item.id) { %>
+<div class="danger-zone">
+  <a class="btn" href="/admin/articles/<%= item.id %>/export.md">Скачать в формате шаблона (.md)</a>
+  <form method="post" action="/admin/articles/<%= item.id %>/duplicate"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn" type="submit">Создать копию</button></form>
+  <form method="post" action="/admin/articles/<%= item.id %>/delete" data-confirm="Удалить статью «<%= item.title %>» безвозвратно?"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-danger" type="submit">Удалить статью</button></form>
+</div>
+<% } %>
+
+<% if (item.id) { %>
+<form id="email-send" method="post" action="/admin/articles/<%= item.id %>/email"><input type="hidden" name="_csrf" value="<%= csrf %>"></form>
+<form id="email-cancel" method="post" action="/admin/articles/<%= item.id %>/email/cancel"><input type="hidden" name="_csrf" value="<%= csrf %>"></form>
+<form id="tg-send" method="post" action="/admin/articles/<%= item.id %>/telegram"><input type="hidden" name="_csrf" value="<%= csrf %>"></form>
+<form id="tg-cancel" method="post" action="/admin/articles/<%= item.id %>/telegram/cancel"><input type="hidden" name="_csrf" value="<%= csrf %>"></form>
+<% } %>
+
+<template id="faq-tpl">
+  <div class="faq-row">
+    <div class="faq-fields"><input name="faq_q" placeholder="Вопрос"><textarea name="faq_a" rows="3" placeholder="Ответ"></textarea></div>
+    <div class="faq-tools"><button type="button" class="icon-btn" data-move="-1">↑</button><button type="button" class="icon-btn" data-move="1">↓</button><button type="button" class="icon-btn danger" data-remove>✕</button></div>
+  </div>
+</template>
+
+<div class="modal" id="link-modal" hidden>
+  <div class="modal-box">
+    <div class="modal-head"><b>Внутренняя ссылка</b><button type="button" class="icon-btn" data-close>✕</button></div>
+    <input type="search" id="link-search" placeholder="Статья, тема, подтема, категория каталога или страница…" autocomplete="off">
+    <div class="link-results" id="link-results"></div>
+    <div class="modal-foot"><input id="link-manual" placeholder="или вставьте адрес вручную, например /blog/…"><button type="button" class="btn btn-primary btn-sm" id="link-manual-ok">Вставить</button></div>
+  </div>
+</div>
+
+<script>
+  window.SUBTOPICS = <%- JSON.stringify(subtopics.map(s => ({ id: s.id, topic_id: s.topic_id, name: s.name, slug: s.slug }))).replace(/</g, '\\u003c') %>;
+  window.ARTICLES = <%- JSON.stringify(allArticles.map(a => ({ id: a.id, title: a.title, topic: a.topic, status: a.status }))).replace(/</g, '\\u003c') %>;
+  window.BLOG_BASE = <%- JSON.stringify(u.blogUrl()) %>;
+</script>
+<script src="/static/vendor/editorjs/editorjs/dist/editorjs.umd.js"></script>
+<script src="/static/vendor/editorjs/header/dist/header.umd.js"></script>
+<script src="/static/vendor/editorjs/list/dist/editorjs-list.umd.js"></script>
+<script src="/static/vendor/editorjs/table/dist/table.umd.js"></script>
+<script src="/static/admin/editor-tools.js?v=<%= appVersion %>"></script>
+<script src="/static/admin/article.js?v=<%= appVersion %>"></script>
+<%- include('_foot') %>

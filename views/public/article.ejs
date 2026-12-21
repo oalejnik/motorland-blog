@@ -1,0 +1,80 @@
+<%- include('_head') %>
+<%
+  const ld = {
+    '@context': 'https://schema.org', '@type': 'BlogPosting',
+    headline: article.h1 || article.title,
+    description: article.meta_description || article.excerpt,
+    datePublished: article.published_at.replace(' ', 'T') + ':00',
+    mainEntityOfPage: u.absUrl(article.url),
+    articleSection: article.topic_name,
+    publisher: { '@type': 'Organization', name: s.site_name, url: s.main_site_url },
+  };
+  if (article.image) ld.image = u.absUrl(article.image);
+%>
+<script type="application/ld+json"><%- JSON.stringify(ld).replace(/</g, '\\u003c') %></script>
+<% if (faqs.length) { %>
+<script type="application/ld+json"><%- JSON.stringify({
+  '@context': 'https://schema.org', '@type': 'FAQPage',
+  mainEntity: faqs.map(f => ({ '@type': 'Question', name: f.question, acceptedAnswer: { '@type': 'Answer', text: f.answer } }))
+}).replace(/</g, '\\u003c') %></script>
+<% } %>
+<main class="container layout">
+  <div class="content">
+  <article class="article">
+    <header class="article-head">
+      <% const tone = toneOf(article.topic_id, article.topic_name); %>
+      <div class="article-meta">
+        <a class="ml-tag ml-tag--<%= tone %>" href="<%= u.topicUrl({ slug: article.topic_slug }) %>"><%= article.topic_name %></a>
+        <% if (article.subtopic_id) { %><a class="ml-tag ml-tag--<%= tone %>" href="<%= u.subtopicUrl(article.topic_slug, article.subtopic_slug) %>"><%= article.subtopic_name %></a><% } %>
+        <span class="ml-meta"><span><%- u.icon('calendar', 14) %><time datetime="<%= article.published_at.slice(0, 10) %>"><%= u.formatDate(article.published_at) %></time></span></span>
+      </div>
+      <h1><%= article.h1 || article.title %></h1>
+      <% if (article.excerpt) { %><p class="article-lead"><%= article.excerpt %></p><% } %>
+    </header>
+
+    <% if (article.image) { %>
+    <figure class="article-cover"><img src="<%= article.image %>" alt="<%= article.image_alt || article.h1 || article.title %>"></figure>
+    <% } %>
+
+    <% const tocItems = body.toc.filter(t => t.level === 2); %>
+    <% if (tocItems.length >= 2 || (tocItems.length && faqs.length)) { %>
+    <nav class="ml-toc" aria-label="Содержание">
+      <div class="ml-toc__head"><%- u.icon('doc', 20) %>Содержание</div>
+      <ol<%- tocItems.length + (faqs.length ? 1 : 0) < 5 ? ' class="one-col"' : '' %>>
+        <% tocItems.forEach(t => { %><li><a href="#<%= t.id %>"><%= t.text %></a></li><% }) %>
+        <% if (faqs.length) { %><li><a href="#faq">Часто задаваемые вопросы</a></li><% } %>
+      </ol>
+    </nav>
+    <% } %>
+
+    <div class="prose">
+      <%- body.html %>
+    </div>
+
+    <% if (faqs.length) { %>
+    <section class="faq" id="faq">
+      <h2>Часто задаваемые вопросы</h2>
+      <div class="ml-faq<%= faqs.length < 4 ? ' ml-faq--one' : '' %>">
+        <% faqs.forEach((f, i) => { %>
+        <details class="ml-faq__item" <%= i === 0 ? 'open' : '' %>>
+          <summary><span><%= f.question %></span><%- u.icon('chevronDown', 18) %></summary>
+          <div class="ml-faq__a"><% f.answer.split(/\n{2,}/).forEach(p => { %><p><%- u.escapeHtml(p).replace(/\n/g, '<br>') %></p><% }) %></div>
+        </details>
+        <% }) %>
+      </div>
+    </section>
+    <% } %>
+
+  </article>
+  <% if (related.length) { %>
+    <section class="block related">
+      <div class="block-head"><h2>Похожие статьи</h2></div>
+      <div class="tiles tiles-<%= related.length >= 3 ? 3 : related.length %>">
+        <% related.slice(0, 3).forEach(a => { %><%- include('_card', { a, variant: 'tile' }) %><% }) %>
+      </div>
+    </section>
+  <% } %>
+  </div>
+  <%- include('_sidebar') %>
+</main>
+<%- include('_foot') %>

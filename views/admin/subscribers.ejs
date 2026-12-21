@@ -1,0 +1,35 @@
+<%- include('_head') %>
+<% const names = { active: 'Активен', pending: 'Не подтвердил', unsubscribed: 'Отписался' }; const cls = { active: 'published', pending: 'draft', unsubscribed: 'hidden' }; %>
+<div class="page-top">
+  <h1>Подписчики <small class="muted"><%= counts.total || 0 %></small></h1>
+  <div class="page-actions"><a class="btn" href="/admin/mail">Настройки рассылки</a><a class="btn" href="/admin/subscribers.csv">Выгрузить CSV</a></div>
+</div>
+<div class="panel">
+  <form class="filters" method="get">
+    <input type="search" name="q" value="<%= q %>" placeholder="Поиск по e-mail">
+    <label class="select-sm"><select name="status" onchange="this.form.submit()">
+      <option value="">Все (<%= counts.total || 0 %>)</option>
+      <option value="active" <%= st === 'active' ? 'selected' : '' %>>Активные (<%= counts.active || 0 %>)</option>
+      <option value="pending" <%= st === 'pending' ? 'selected' : '' %>>Не подтвердили (<%= counts.pending || 0 %>)</option>
+      <option value="unsubscribed" <%= st === 'unsubscribed' ? 'selected' : '' %>>Отписались (<%= counts.unsub || 0 %>)</option>
+    </select></label>
+    <button class="btn" type="submit">Найти</button>
+  </form>
+  <% if (!list.length) { %><div class="empty">Подписчиков не найдено.</div><% } else { %>
+  <table class="table">
+    <thead><tr><th>E-mail</th><th>Статус</th><th>Подписался</th><th></th></tr></thead>
+    <tbody>
+    <% list.forEach(r => { %>
+      <tr><td><%= r.email %></td>
+      <td><span class="badge badge-<%= cls[r.status] %>"><%= names[r.status] || r.status %></span>
+        <% if (r.status === 'unsubscribed' && r.unsubscribed_at) { %><div class="sub"><%= u.formatDate(r.unsubscribed_at) %></div><% } %></td>
+      <td><%= u.formatDate(r.created_at) %> <span class="sub"><%= r.created_at.slice(11, 16) %></span></td>
+      <td class="actions nowrap">
+        <% if (r.status === 'pending') { %><form method="post" action="/admin/subscribers/<%= r.id %>/activate" style="display:inline" data-confirm="Подтвердить <%= r.email %> вручную? Делайте это, только если человек дал согласие на рассылку."><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="link" type="submit">Подтвердить</button></form><% } %>
+        <form method="post" action="/admin/subscribers/<%= r.id %>/delete" style="display:inline" data-confirm="Удалить <%= r.email %>?"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="link danger" type="submit">Удалить</button></form></td></tr>
+    <% }) %>
+    </tbody>
+  </table>
+  <% } %>
+</div>
+<%- include('_foot') %>

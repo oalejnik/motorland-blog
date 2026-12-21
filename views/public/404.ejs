@@ -1,0 +1,12 @@
+<%- include('_head') %>
+<main class="container notfound">
+  <div class="notfound-code">404</div>
+  <h1>Страница не найдена</h1>
+  <p class="muted">Возможно, статья была перемещена или удалена. Попробуйте поиск по блогу.</p>
+  <form class="ml-search search-big" action="<%= u.blogUrl('search/') %>" method="get" role="search">
+    <label class="ml-field"><%- u.icon('search', 16) %><input type="search" name="q" placeholder="Найти статью…" aria-label="Поиск по блогу"></label>
+    <button class="ml-btn ml-btn--primary ml-btn--md" type="submit">Найти</button>
+  </form>
+  <p><a class="ml-btn ml-btn--link" href="<%= u.blogUrl() %>">Перейти на главную блога <%- u.icon('arrowRight', 16) %></a></p>
+</main>
+<%- include('_foot') %>

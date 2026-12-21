@@ -1,0 +1,47 @@
+<%- include('_head') %>
+<% const names = { sending: 'Отправляется', paused: 'На паузе', done: 'Завершена', cancelled: 'Отменена' }; const kinds = { digest: 'Дайджест', article: 'Письмо о статье' }; %>
+<div class="page-top">
+  <h1><%= c.subject %></h1>
+  <div class="page-actions"><a class="btn" href="/admin/mail#campaigns">← К рассылкам</a></div>
+</div>
+<p class="muted" style="margin:-6px 0 16px"><%= kinds[c.kind] || c.kind %> · создана <%= u.formatDate(c.created_at) %> в <%= c.created_at.slice(11, 16) %> · <%= names[c.status] || c.status %><% if (article) { %> · статья <a href="/admin/articles/<%= article.id %>"><%= article.title %></a><% } %></p>
+
+<div class="stats mail-stats">
+  <div class="stat"><b><%= stats.sent %></b><span>доставлено из <%= c.total %><%= c.failed ? ', ошибок ' + c.failed : '' %></span></div>
+  <a class="stat" href="?f=opened#people"><b><%= stats.opened %> <small><%= stats.openRate %>%</small></b><span>открыли письмо</span></a>
+  <a class="stat" href="?f=clicked#people"><b><%= stats.clicked %> <small><%= stats.clickRate %>%</small></b><span>перешли по ссылке</span></a>
+  <div class="stat"><b><%= stats.clicks %></b><span>всего переходов</span></div>
+  <div class="stat"><b><%= stats.ctor %>%</b><span>перешли из открывших</span></div>
+</div>
+<% if (!c.tracked) { %><div class="alert">Для этой рассылки аналитика не велась: в момент отправки адрес сайта не был публичным.</div><% } %>
+
+<section class="panel">
+  <h2>Переходы по ссылкам</h2>
+  <% if (!links.length) { %><div class="empty">Переходов пока нет.</div><% } else { %>
+  <table class="table"><thead><tr><th>Ссылка</th><th>Переходов</th><th>Человек</th></tr></thead><tbody>
+  <% links.forEach(l => { %><tr><td><a href="<%= l.url %>" target="_blank" rel="noopener"><%= l.label %></a></td><td><b><%= l.clicks %></b></td><td><%= l.people %></td></tr><% }) %>
+  </tbody></table>
+  <% } %>
+</section>
+
+<section class="panel" id="people">
+  <h2>Получатели</h2>
+  <div class="filters">
+    <a class="btn btn-sm <%= !filter ? 'btn-primary' : '' %>" href="?#people">Все</a>
+    <a class="btn btn-sm <%= filter === 'opened' ? 'btn-primary' : '' %>" href="?f=opened#people">Открыли</a>
+    <a class="btn btn-sm <%= filter === 'clicked' ? 'btn-primary' : '' %>" href="?f=clicked#people">Перешли</a>
+    <a class="btn btn-sm <%= filter === 'unopened' ? 'btn-primary' : '' %>" href="?f=unopened#people">Не открыли</a>
+  </div>
+  <% if (!recipients.length) { %><div class="empty">Нет получателей с таким условием.</div><% } else { %>
+  <table class="table"><thead><tr><th>E-mail</th><th>Доставка</th><th>Открыл</th><th>Перешёл</th></tr></thead><tbody>
+  <% recipients.forEach(r => { %>
+    <tr><td><%= r.email %></td>
+      <td><% if (r.status === 'sent') { %><span class="sub"><%= u.formatDate(r.sent_at) %> <%= r.sent_at.slice(11, 16) %></span><% } else if (r.status === 'error') { %><span class="badge badge-hidden" title="<%= r.error %>">ошибка</span><% } else { %><span class="sub"><%= { pending: 'в очереди', skipped: 'отписался', cancelled: 'отменено' }[r.status] || r.status %></span><% } %></td>
+      <td><% if (r.opened_at) { %>✓ <span class="sub"><%= u.formatDate(r.opened_at) %> <%= r.opened_at.slice(11, 16) %><%= r.open_count > 1 ? ' · ' + r.open_count + ' раз' : '' %></span><% } else { %><span class="sub">—</span><% } %></td>
+      <td><% if (r.clicked_at) { %>✓ <span class="sub"><%= u.formatDate(r.clicked_at) %> <%= r.clicked_at.slice(11, 16) %><%= r.click_count > 1 ? ' · ' + r.click_count + ' перех.' : '' %></span><% } else { %><span class="sub">—</span><% } %></td></tr>
+  <% }) %>
+  </tbody></table>
+  <% if (recipients.length >= 500) { %><p class="hint">Показаны первые 500 получателей.</p><% } %>
+  <% } %>
+</section>
+<%- include('_foot') %>

@@ -1,0 +1,108 @@
+<%- include('_head') %>
+<div class="page-top"><h1>Загрузка статьи из файла</h1><a class="btn" href="/admin/articles">← К статьям</a></div>
+
+<div class="form-cols">
+  <div>
+    <form method="post" action="/admin/articles/import" enctype="multipart/form-data" class="panel" id="import-form">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <h2>Файл статьи</h2>
+      <label class="dropzone" id="dropzone">
+        <input type="file" name="file" accept=".md,.markdown,.txt,.docx,.html,.htm,.json" hidden id="file-input">
+        <b id="drop-title">Перетащите файл сюда или нажмите, чтобы выбрать</b>
+        <span>.md или .txt в формате шаблона · .docx (Word) · .html · .json · до 25 МБ</span>
+      </label>
+      <details class="paste-box">
+        <summary>…или вставьте текст статьи в формате шаблона</summary>
+        <textarea name="text" rows="12" placeholder="---&#10;title: …&#10;topic: …&#10;---&#10;&#10;Текст статьи…"></textarea>
+      </details>
+
+      <div class="grid-2" style="margin-top:16px">
+        <label class="field"><span>Основная тема</span>
+          <select name="topic_id" id="topic_id"><option value="">Из файла (поле topic)</option><% topics.forEach(t => { %><option value="<%= t.id %>"><%= t.name %></option><% }) %></select>
+        </label>
+        <label class="field"><span>Подтема</span><select name="subtopic_id" id="subtopic_id"><option value="">Из файла (поле subtopic)</option></select></label>
+      </div>
+      <label class="field"><span>Статус после загрузки</span>
+        <select name="status"><option value="draft">Черновик — проверю и опубликую сам (рекомендуется)</option><option value="file">Как указано в файле (поле status)</option></select>
+      </label>
+      <label class="switch"><input type="checkbox" name="download_images" value="1" checked><span></span>Скачать изображения по ссылкам на сервер блога</label>
+      <p class="hint">Картинки из Word сохраняются всегда. Внешние ссылки на изображения лучше скачать: так они не пропадут, если исходный сайт удалит файл.</p>
+      <button class="btn btn-primary" type="submit" id="import-btn">Загрузить статью</button>
+    </form>
+
+    <section class="panel">
+      <h2>Как подготовить статью с помощью DeepSeek</h2>
+      <ol class="steps">
+        <li><b>Скопируйте инструкцию</b> справа — кнопкой «Скопировать инструкцию».</li>
+        <li>Откройте чат DeepSeek (<a href="https://chat.deepseek.com" target="_blank" rel="noopener">chat.deepseek.com</a>), вставьте инструкцию, а в конец, вместо строки «[вставьте сюда текст статьи]», — текст вашей статьи (или приложите файл Word).</li>
+        <li>DeepSeek вернёт статью в формате шаблона. Сохраните ответ в файл с расширением <code>.md</code> (например, в Блокноте: «Сохранить как» → кодировка UTF-8) — или просто вставьте текст в поле выше.</li>
+        <li>Загрузите файл. Статья откроется в редакторе — проверьте её, добавьте обложку, если её не было, и опубликуйте.</li>
+      </ol>
+      <p class="hint">Инструкция уже содержит актуальный список тем и подтем блога, поэтому нейросеть выберет раздел правильно. Инструкция подходит и для других чатов-нейросетей. Если вы добавите новые темы — скопируйте инструкцию заново.</p>
+    </section>
+
+    <section class="panel">
+      <h2>Справочник по формату</h2>
+      <table class="table spec-table">
+        <thead><tr><th>Что нужно</th><th>Как написать в файле</th></tr></thead>
+        <tbody>
+          <tr><td>Заголовки H2 / H3 / H4</td><td><code>## Заголовок</code> · <code>### Заголовок</code> · <code>#### Заголовок</code></td></tr>
+          <tr><td>Жирный, курсив, ссылка</td><td><code>**жирный**</code> · <code>*курсив*</code> · <code>[текст](https://адрес)</code></td></tr>
+          <tr><td>Списки</td><td><code>- пункт</code> · <code>1. пункт</code> · вложенный — отступ 2 пробела</td></tr>
+          <tr><td>Таблица</td><td><code>| A | B |</code>, затем <code>| --- | --- |</code>, затем строки; первая строка — заголовок</td></tr>
+          <tr><td>Важно / Обратите внимание / Совет</td><td><code>:::important</code> · <code>:::attention</code> · <code>:::tip</code> … текст … <code>:::</code></td></tr>
+          <tr><td>Изображение</td><td><code>:::image</code> с полями <code>url</code>, <code>alt</code>, <code>caption</code>, <code>align</code> (full, center, left, right), затем <code>:::</code></td></tr>
+          <tr><td>Переход в каталог</td><td><code>:::cta</code> с полями <code>title</code>, <code>text</code>, <code>button</code>, <code>url</code>, <code>image</code></td></tr>
+          <tr><td>Подборка запчастей</td><td><code>:::products</code>: <code>skus</code> (артикулы) или <code>vendor</code>, <code>model</code>, <code>part</code>; <code>limit</code>, <code>sort</code>, <code>exact</code>, <code>button</code>, <code>url</code></td></tr>
+          <tr><td>Вопросы и ответы</td><td><code>:::faq</code>, внутри пары <code>Вопрос: …</code> / <code>Ответ: …</code>, затем <code>:::</code></td></tr>
+          <tr><td>Поля статьи</td><td>шапка между строками <code>---</code>: title, h1, slug, topic, subtopic, excerpt, meta_title, meta_description, og_*, image, image_alt, date, status, popular, recommended, telegram, email, related</td></tr>
+        </tbody>
+      </table>
+      <p class="hint">В Word специальные блоки пишутся так же — отдельными абзацами со строками <code>:::имя</code> и <code>:::</code>. Заголовки Word («Заголовок 1–3»), списки, таблицы, жирный, курсив, ссылки и картинки переносятся автоматически. Любую статью блога можно скачать в этом формате кнопкой «Скачать в формате шаблона» внизу страницы статьи.</p>
+    </section>
+  </div>
+
+  <div class="col-side tpl-side">
+    <section class="panel">
+      <div class="panel-head"><h2>Шаблон для DeepSeek</h2></div>
+      <div class="page-actions" style="margin-bottom:10px">
+        <button class="btn btn-ai btn-sm" type="button" data-copy-target="#prompt-text">Скопировать инструкцию</button>
+        <a class="btn btn-sm" href="/admin/articles/ai-prompt.txt">Скачать .txt</a>
+      </div>
+      <textarea class="tpl-text" id="prompt-text" readonly rows="18"><%= prompt %></textarea>
+      <div class="panel-head" style="margin-top:16px"><h2>Пример статьи</h2></div>
+      <div class="page-actions" style="margin-bottom:10px">
+        <button class="btn btn-sm" type="button" data-copy-target="#example-text">Скопировать</button>
+        <a class="btn btn-sm" href="/admin/articles/template.md">Скачать шаблон .md</a>
+      </div>
+      <textarea class="tpl-text" id="example-text" readonly rows="12"><%= example %></textarea>
+    </section>
+  </div>
+</div>
+
+<script>
+window.SUBTOPICS = <%- JSON.stringify(subtopics.map(s => ({ id: s.id, topic_id: s.topic_id, name: s.name }))).replace(/</g, '\\u003c') %>;
+(function () {
+  var t = document.getElementById('topic_id'), sub = document.getElementById('subtopic_id');
+  t.addEventListener('change', function () {
+    var list = SUBTOPICS.filter(function (s) { return s.topic_id === +t.value; });
+    sub.innerHTML = '<option value="">' + (t.value ? '— без подтемы —' : 'Из файла (поле subtopic)') + '</option>' + list.map(function (s) { return '<option value="' + s.id + '">' + s.name.replace(/</g, '&lt;') + '</option>'; }).join('');
+  });
+  var dz = document.getElementById('dropzone'), fi = document.getElementById('file-input'), title = document.getElementById('drop-title');
+  function show() { if (fi.files[0]) { title.textContent = '📄 ' + fi.files[0].name; dz.classList.add('has-file'); } }
+  fi.addEventListener('change', show);
+  ['dragenter', 'dragover'].forEach(function (e) { dz.addEventListener(e, function (ev) { ev.preventDefault(); dz.classList.add('over'); }); });
+  ['dragleave', 'drop'].forEach(function (e) { dz.addEventListener(e, function (ev) { ev.preventDefault(); dz.classList.remove('over'); }); });
+  dz.addEventListener('drop', function (ev) { if (ev.dataTransfer.files[0]) { fi.files = ev.dataTransfer.files; show(); } });
+  document.getElementById('import-form').addEventListener('submit', function () { var b = document.getElementById('import-btn'); b.disabled = true; b.textContent = 'Загружаю…'; });
+  document.querySelectorAll('[data-copy-target]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var el = document.querySelector(b.dataset.copyTarget), label = b.textContent;
+      var done = function () { b.textContent = 'Скопировано ✓'; setTimeout(function () { b.textContent = label; }, 1800); };
+      if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(el.value).then(done);
+      else { el.select(); document.execCommand('copy'); done(); }
+    });
+  });
+})();
+</script>
+<%- include('_foot') %>

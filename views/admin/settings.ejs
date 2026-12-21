@@ -1,0 +1,56 @@
+<%- include('_head') %>
+<div class="page-top"><h1>Настройки</h1></div>
+<% if (error) { %><div class="alert"><%= error %></div><% } %>
+<form method="post" action="/admin/settings" class="panel">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <h2>Общие</h2>
+  <div class="grid-2">
+    <label class="field"><span>Название компании</span><input name="site_name" value="<%= s.site_name %>"></label>
+    <label class="field"><span>Главная основного сайта</span><input name="main_site_url" value="<%= s.main_site_url %>"><em class="hint">Первый пункт хлебных крошек и ссылка с логотипа.</em></label>
+    <label class="field"><span>Ссылка на каталог</span><input name="catalog_url" value="<%= s.catalog_url %>"></label>
+    <label class="field"><span>Текст кнопки каталога в шапке</span><input name="catalog_button_text" value="<%= s.catalog_button_text %>"></label>
+  </div>
+  <label class="field"><span>Ссылки в синей верхней полосе</span><textarea name="topbar_links" rows="5"><%= s.topbar_links %></textarea><em class="hint">По одной на строку в формате «Название | URL». Оставьте пустым, чтобы скрыть полосу.</em></label>
+  <button class="btn btn-primary" type="submit">Сохранить</button>
+</form>
+
+<form method="post" action="/admin/settings/ai" class="panel" id="ai">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <h2>DeepSeek — помощник для статей</h2>
+  <div class="grid-2">
+    <label class="field"><span>API-ключ DeepSeek</span><input name="ai_api_key" value="<%= s.ai_api_key ? '••••••••' + s.ai_api_key.slice(-4) : '' %>" placeholder="sk-…" autocomplete="off"><em class="hint">Создаётся на <a href="https://platform.deepseek.com/api_keys" target="_blank" rel="noopener">platform.deepseek.com → API keys</a>. Оплата — с предварительно пополненного баланса на том же сайте.</em></label>
+    <label class="field"><span>Модель</span><input name="ai_model" value="<%= s.ai_model %>" list="ai-models"><datalist id="ai-models"><option value="deepseek-chat"><option value="deepseek-reasoner"></datalist><em class="hint"><b>deepseek-chat</b> — рекомендуется: быстро и недорого. <b>deepseek-reasoner</b> — «думающая» модель: тщательнее, но в несколько раз дольше.</em></label>
+  </div>
+  <label class="field"><span>Адрес API</span><input name="ai_base_url" value="<%= s.ai_base_url %>"><em class="hint">По умолчанию — <code>https://api.deepseek.com</code>. Менять не нужно. Можно указать и любой другой сервис с API в формате OpenAI (адрес до <code>/v1</code>) — тогда впишите его модель.</em></label>
+  <label class="field"><span>Требования редакции (добавляются к каждому запросу)</span><textarea name="ai_extra_prompt" rows="3" placeholder="Например: обращаться к читателю на «вы», упоминать доставку по Беларуси, не использовать англицизмы"><%= s.ai_extra_prompt %></textarea></label>
+  <div class="page-actions"><button class="btn btn-primary" type="submit">Сохранить</button><button class="btn" type="submit" name="_test" value="1">Сохранить и проверить подключение</button></div>
+</form>
+
+<div class="grid-2">
+  <form method="post" action="/admin/settings/password" class="panel">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <h2>Смена пароля</h2>
+    <label class="field"><span>Текущий пароль</span><input type="password" name="current_password" required autocomplete="current-password"></label>
+    <label class="field"><span>Новый пароль</span><input type="password" name="new_password" required minlength="8" autocomplete="new-password"></label>
+    <label class="field"><span>Повторите новый пароль</span><input type="password" name="new_password2" required minlength="8" autocomplete="new-password"></label>
+    <button class="btn btn-primary" type="submit">Изменить пароль</button>
+  </form>
+
+  <section class="panel">
+    <h2>Пользователи админки</h2>
+    <ul class="plain-list">
+      <% users.forEach(us => { %>
+      <li class="row-between"><span><b><%= us.username %></b> <span class="sub">с <%= u.formatDate(us.created_at) %></span></span>
+        <% if (us.id !== user.id) { %><form method="post" action="/admin/settings/users/<%= us.id %>/delete" data-confirm="Удалить пользователя <%= us.username %>?"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="link danger" type="submit">Удалить</button></form><% } else { %><span class="sub">это вы</span><% } %>
+      </li>
+      <% }) %>
+    </ul>
+    <form method="post" action="/admin/settings/users" class="inline-form">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <input name="username" placeholder="Логин" required pattern="[a-zA-Z0-9_.\-]{3,60}">
+      <input type="password" name="password" placeholder="Пароль (от 8 символов)" required minlength="8" autocomplete="new-password">
+      <button class="btn" type="submit">Добавить</button>
+    </form>
+  </section>
+</div>
+<%- include('_foot') %>

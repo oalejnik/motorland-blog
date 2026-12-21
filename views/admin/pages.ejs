@@ -1,0 +1,21 @@
+<%- include('_head') %>
+<form method="post" action="/admin/pages" class="form-stack">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <div class="page-top">
+    <h1>Страницы «Популярное» и «Рекомендуем»</h1>
+    <button class="btn btn-primary" type="submit">Сохранить</button>
+  </div>
+  <% [['popular', 'Популярное', 'popular/'], ['recommended', 'Рекомендуем', 'recommended/']].forEach(([key, name, path]) => { const p = key + '_page_'; %>
+  <section class="panel">
+    <div class="panel-head"><h2><%= name %> <small class="muted"><%= u.blogUrl(path) %></small></h2><a href="<%= u.blogUrl(path) %>" target="_blank">Открыть ↗</a></div>
+    <p class="hint">Список статей формируется автоматически из статей с отметкой «<%= name %>»<%= key === 'popular' ? ' в заданном порядке' : '' %>. Отметки ставятся в карточке статьи или на странице <a href="/admin/home">«Главная блога»</a>.</p>
+    <label class="field"><span>H1</span><input name="<%= p %>h1" value="<%= s[p + 'h1'] %>"></label>
+    <label class="field"><span>Краткое описание сверху</span><textarea name="<%= p %>description" rows="3"><%= s[p + 'description'] %></textarea></label>
+    <div class="grid-2">
+      <label class="field"><span>Title <em class="counter" data-max="65"></em></span><input name="<%= p %>meta_title" value="<%= s[p + 'meta_title'] %>"></label>
+      <label class="field"><span>Description <em class="counter" data-max="160"></em></span><textarea name="<%= p %>meta_description" rows="2"><%= s[p + 'meta_description'] %></textarea></label>
+    </div>
+  </section>
+  <% }) %>
+</form>
+<%- include('_foot') %>

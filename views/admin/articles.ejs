@@ -1,0 +1,50 @@
+<%- include('_head') %>
+<div class="page-top">
+  <h1>Статьи <small class="muted"><%= total %></small></h1>
+  <div class="page-actions"><a class="btn" href="/admin/articles/import">⇪ Загрузить из файла</a><a class="btn btn-ai" href="/admin/articles/ai">✦ Создать с DeepSeek</a><a class="btn btn-primary" href="/admin/articles/new">+ Добавить статью</a></div>
+</div>
+<div class="panel">
+  <form class="filters" method="get">
+    <input type="search" name="q" value="<%= filters.q %>" placeholder="Поиск по названию или URL">
+    <label class="select-sm"><select name="status">
+      <option value="">Все статусы</option>
+      <option value="published" <%= filters.status === 'published' ? 'selected' : '' %>>Опубликовано</option>
+      <option value="draft" <%= filters.status === 'draft' ? 'selected' : '' %>>Черновик</option>
+      <option value="hidden" <%= filters.status === 'hidden' ? 'selected' : '' %>>Скрыто</option>
+    </select></label>
+    <label class="select-sm"><select name="topic" id="flt-topic" style="max-width:220px">
+      <option value="">Все темы</option>
+      <% topics.forEach(t => { %><option value="<%= t.id %>" <%= filters.topicId === t.id ? 'selected' : '' %>><%= t.name %></option><% }) %>
+    </select></label>
+    <label class="select-sm"><select name="subtopic" id="flt-sub" style="max-width:220px">
+      <option value="">Все подтемы</option>
+      <% subtopics.forEach(st => { %><option value="<%= st.id %>" data-topic="<%= st.topic_id %>" <%= filters.subtopicId === st.id ? 'selected' : '' %>><%= st.name %></option><% }) %>
+    </select></label>
+    <button class="btn" type="submit">Найти</button>
+    <% if (filters.q || filters.status || filters.topicId || filters.subtopicId) { %><a href="/admin/articles">Сбросить</a><% } %>
+  </form>
+  <%- include('_articles-table', { items }) %>
+  <% if (pages > 1) { %>
+  <nav class="pager">
+    <% for (let i = 1; i <= pages; i++) { const qs = new URLSearchParams({ ...(filters.q ? { q: filters.q } : {}), ...(filters.status ? { status: filters.status } : {}), ...(filters.topicId ? { topic: filters.topicId } : {}), ...(filters.subtopicId ? { subtopic: filters.subtopicId } : {}), page: i }); %>
+      <% if (i === page) { %><span class="current"><%= i %></span><% } else { %><a href="?<%= qs %>"><%= i %></a><% } %>
+    <% } %>
+  </nav>
+  <% } %>
+</div>
+
+
+<script>
+// Подтемы: показываем только подтемы выбранной темы; выбор подтемы сам выставляет тему
+(function () {
+  var t = document.getElementById('flt-topic'), s = document.getElementById('flt-sub'); if (!t || !s) return;
+  function sync() {
+    Array.prototype.forEach.call(s.options, function (o) { if (o.value) o.hidden = !!t.value && o.dataset.topic !== t.value; });
+    var cur = s.options[s.selectedIndex]; if (cur && cur.hidden) s.value = '';
+  }
+  t.addEventListener('change', sync);
+  s.addEventListener('change', function () { var o = s.options[s.selectedIndex]; if (o && o.dataset.topic) t.value = o.dataset.topic; sync(); });
+  sync();
+})();
+</script>
+<%- include('_foot') %>

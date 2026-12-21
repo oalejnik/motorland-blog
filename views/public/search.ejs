@@ -1,0 +1,21 @@
+<%- include('_head') %>
+<main class="container layout">
+  <div class="content">
+    <header class="page-head">
+      <h1>Поиск по блогу</h1>
+      <form class="ml-search search-big" action="<%= u.blogUrl('search/') %>" method="get" role="search">
+        <label class="ml-field"><%- u.icon('search', 16) %><input type="search" name="q" value="<%= q %>" placeholder="Например: перегрев двигателя" aria-label="Поиск по блогу" autofocus></label>
+        <button class="ml-btn ml-btn--primary ml-btn--md" type="submit">Найти</button>
+      </form>
+      <% if (q) { %><p class="muted"><%= total ? `Найдено статей: ${total}` : 'По вашему запросу ничего не найдено. Попробуйте изменить формулировку.' %></p><% } %>
+    </header>
+    <% if (list.length) { %>
+    <div class="card-list">
+      <% list.forEach(a => { %><%- include('_card', { a }) %><% }) %>
+    </div>
+    <%- include('_pager') %>
+    <% } %>
+  </div>
+  <%- include('_sidebar') %>
+</main>
+<%- include('_foot') %>

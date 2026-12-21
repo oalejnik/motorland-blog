@@ -1,0 +1,13 @@
+<%# Карточка статьи (ArticleCard). variant: 'row' — превью слева (списки), 'tile' — превью сверху (сетки) %>
+<% const v = typeof variant !== 'undefined' ? variant : 'row'; const tone = toneOf(a.topic_id, a.topic_name); %>
+<article class="ml-card ml-card--<%= v %>">
+  <a class="ml-card__media" href="<%= a.url %>" tabindex="-1" aria-hidden="true">
+    <% if (a.image) { %><img class="ml-thumb" src="<%= a.image %>" alt="<%= a.image_alt || a.title %>" loading="lazy"><% } else { %><span class="ml-thumb ml-thumb--empty"><%- u.icon('part', 28) %></span><% } %>
+  </a>
+  <div class="ml-card__body">
+    <a class="ml-tag ml-tag--<%= tone %>" href="<%= u.topicUrl({ slug: a.topic_slug }) %>"><%= a.subtopic_name || a.topic_name %></a>
+    <h3 class="ml-card__title"><a href="<%= a.url %>"><%= a.title %></a></h3>
+    <% if (v === 'row' && a.excerpt) { %><p class="ml-card__excerpt"><%= u.truncate(a.excerpt, 220) %></p><% } %>
+    <div class="ml-meta"><span><%- u.icon('calendar', 14) %><time datetime="<%= a.published_at.slice(0, 10) %>"><%= u.formatDate(a.published_at) %></time></span></div>
+  </div>
+</article>

@@ -1,0 +1,53 @@
+<aside class="sidebar">
+  <% if (s.show_sidebar_topics === '1' && sidebarTopics.length) { %>
+  <section class="ml-side">
+    <div class="ml-side__head"><h3><%= s.sidebar_topics_title %></h3></div>
+    <ul class="ml-topics">
+      <% sidebarTopics.forEach(t => { const act = (typeof topic !== 'undefined' && topic && topic.id === t.id) || (typeof article !== 'undefined' && article && article.topic_id === t.id); %>
+      <li><a href="<%= t.url %>" class="ml-topic<%= act ? ' is-active' : '' %>"<%- act ? ' aria-current="true"' : '' %>><span><%= t.name %></span><span class="ml-topic__count"><%= t.published_count %></span></a></li>
+      <% }) %>
+    </ul>
+  </section>
+  <% } %>
+
+  <section class="ml-promo">
+    <div class="ml-promo__text">
+      <h3>Нужна запчасть?</h3>
+      <p>Найдите её в каталоге <%= s.site_name %>: оригинальные Б/У запчасти с проверкой и гарантией.</p>
+    </div>
+    <img class="ml-promo__img" src="/static/img/promo-part.webp?v=2" alt="" width="168" height="220" loading="lazy">
+    <a class="ml-btn ml-btn--primary ml-btn--sm ml-promo__cta" href="<%= s.catalog_url %>"><%= s.catalog_button_text %><%- u.icon('arrowRight', 18) %></a>
+  </section>
+
+  <% const pop = (typeof sidePopular !== 'undefined' && sidePopular ? sidePopular : []).filter(p => !(typeof article !== 'undefined' && article && p.id === article.id)); %>
+  <% if (pop.length) { %>
+  <section class="ml-side">
+    <div class="ml-side__head"><h3><%= s.popular_title %></h3><%- u.icon('star', 22) %></div>
+    <ul class="side-list">
+      <% pop.forEach(p => { %>
+      <li><a class="ml-card-sm" href="<%= p.url %>">
+        <% if (p.image) { %><img class="ml-thumb" src="<%= p.image %>" alt="" loading="lazy"><% } else { %><span class="ml-thumb ml-thumb--empty"><%- u.icon('part', 20) %></span><% } %>
+        <span class="ml-card-sm__body"><span class="ml-card-sm__title"><%= p.title %></span><span class="ml-card-sm__date"><%= u.formatDate(p.published_at) %></span></span>
+      </a></li>
+      <% }) %>
+    </ul>
+    <a class="ml-btn ml-btn--link" href="<%= u.blogUrl('popular/') %>">Все популярные <%- u.icon('arrowRight', 16) %></a>
+  </section>
+  <% } %>
+
+  <% if (s.show_subscribe === '1') { %>
+  <section class="ml-side ml-subscribe" id="subscribe" style="position:relative">
+    <div class="ml-side__head"><h3><%= s.subscribe_title %></h3><span class="ml-side__icon" aria-hidden="true"><%- u.icon('mail', 20) %></span></div>
+    <p class="ml-subscribe__text"><%= s.subscribe_text %></p>
+    <form class="subscribe-form ml-subscribe__form" action="<%= u.blogUrl('subscribe/') %>" method="post">
+      <input type="email" name="email" required placeholder="Ваш e-mail" aria-label="E-mail">
+      <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+      <button class="ml-btn ml-btn--primary ml-btn--sm" type="submit">Подписаться</button>
+      <div class="subscribe-msg" role="status"></div>
+    </form>
+  </section>
+  <% } %>
+  <% if (s.tg_button_show === '1') { %>
+  <a class="ml-btn ml-btn--md btn-tg" href="<%= s.tg_channel_url || 'https://t.me/' %>" target="_blank" rel="noopener"><img src="/static/img/telegram.png?v=2" alt="" width="24" height="24"><span><%= s.tg_button_text || 'Telegram канал' %></span></a>
+  <% } %>
+</aside>

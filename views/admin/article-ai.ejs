@@ -1,0 +1,77 @@
+<%- include('_head') %>
+<div class="page-top"><h1>Статья с помощью DeepSeek</h1><a class="btn" href="/admin/articles">← К статьям</a></div>
+<% if (!configured) { %><div class="alert">DeepSeek ещё не подключён. Укажите API-ключ в разделе <a href="/admin/settings#ai">«Настройки» → «DeepSeek»</a>.</div><% } %>
+<form id="ai-form" class="form-cols" autocomplete="off">
+  <div>
+    <section class="panel">
+      <h2>О чём статья</h2>
+      <label class="field"><span>Тема статьи *</span><textarea name="subject" rows="3" required placeholder="Например: Как проверить контрактную АКПП перед покупкой — на что смотреть при осмотре и что спросить у продавца"></textarea><em class="hint">Чем конкретнее задача, тем лучше результат: укажите проблему читателя, марку авто или узел.</em></label>
+      <label class="field"><span>Ключевые слова</span><input name="keywords" placeholder="контрактная акпп, проверка акпп, купить акпп б/у"><em class="hint">Через запятую. Будут естественно использованы в заголовках и тексте.</em></label>
+      <label class="field"><span>Для кого</span><input name="audience" placeholder="Автовладелец без опыта ремонта, выбирает запчасть сам"></label>
+      <label class="field"><span>Дополнительные пожелания</span><textarea name="notes" rows="3" placeholder="Например: упомянуть, что перед заменой стоит проверить масло; добавить пример с VW Passat B6"></textarea></label>
+    </section>
+  </div>
+  <div class="col-side">
+    <section class="panel">
+      <h2>Раздел</h2>
+      <label class="field"><span>Основная тема *</span>
+        <select name="topic_id" id="topic_id" required>
+          <option value="">— выберите тему —</option>
+          <% topics.forEach(t => { %><option value="<%= t.id %>" <%= Number(preset.topic) === t.id ? 'selected' : '' %>><%= t.name %></option><% }) %>
+        </select></label>
+      <label class="field"><span>Подтема</span><select name="subtopic_id" id="subtopic_id"></select></label>
+    </section>
+    <section class="panel">
+      <h2>Структура</h2>
+      <label class="field"><span>Объём</span><select name="length">
+        <option value="short">Короткая — 4–5 тыс. знаков</option>
+        <option value="medium" selected>Средняя — 7–9 тыс. знаков</option>
+        <option value="long">Подробная — 11–14 тыс. знаков</option>
+      </select></label>
+      <label class="switch"><input type="checkbox" name="callouts" checked><span></span>Блоки «Важно» / «Совет Моторлэнд»</label>
+      <label class="switch"><input type="checkbox" name="table" checked><span></span>Таблица</label>
+      <label class="switch"><input type="checkbox" name="faq" checked data-toggle="#faq-count"><span></span>Часто задаваемые вопросы</label>
+      <label class="field inline-field" id="faq-count"><span>Вопросов</span><input type="number" name="faq_count" min="2" max="10" value="4"></label>
+      <label class="switch"><input type="checkbox" name="cta" checked data-toggle="#cta-url"><span></span>Блок перехода в каталог</label>
+      <label class="field" id="cta-url"><span>Ссылка кнопки каталога</span><input name="cta_url" value="<%= s.catalog_url %>"></label>
+    </section>
+    <button class="btn btn-ai btn-block" type="submit" id="ai-submit" <%= configured ? '' : 'disabled' %>>✦ Написать статью</button>
+    <div class="ai-status" id="ai-status" hidden>
+      <div class="ai-spinner"></div>
+      <div><b>DeepSeek пишет статью…</b><div class="sub" id="ai-timer">Обычно это занимает 1–3 минуты</div></div>
+    </div>
+    <div class="alert" id="ai-error" hidden></div>
+    <p class="hint" style="margin-top:12px">Статья сохранится <b>черновиком</b> — на сайте она не появится, пока вы её не проверите и не опубликуете. Обложку и изображения добавьте вручную. Обязательно проверьте факты: ИИ может ошибаться.</p>
+  </div>
+</form>
+<script>
+window.SUBTOPICS = <%- JSON.stringify(subtopics.map(s => ({ id: s.id, topic_id: s.topic_id, name: s.name }))).replace(/</g, '\\u003c') %>;
+(function () {
+  var t = document.getElementById('topic_id'), sub = document.getElementById('subtopic_id');
+  function fill() {
+    var list = SUBTOPICS.filter(function (s) { return s.topic_id === +t.value; });
+    sub.innerHTML = '<option value="">' + (t.value ? (list.length ? '— без подтемы —' : 'У темы нет подтем') : 'Сначала выберите тему') + '</option>' + list.map(function (s) { return '<option value="' + s.id + '">' + s.name.replace(/</g, '&lt;') + '</option>'; }).join('');
+    sub.disabled = !list.length;
+  }
+  t.addEventListener('change', fill); fill();
+  var form = document.getElementById('ai-form'), btn = document.getElementById('ai-submit'), st = document.getElementById('ai-status'), err = document.getElementById('ai-error'), timer = document.getElementById('ai-timer');
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var fd = new FormData(form), data = {};
+    fd.forEach(function (v, k) { data[k] = v; });
+    ['callouts', 'table', 'faq', 'cta'].forEach(function (k) { data[k] = form.elements[k].checked; });
+    btn.disabled = true; st.hidden = false; err.hidden = true;
+    var started = Date.now();
+    var iv = setInterval(function () { var s = Math.round((Date.now() - started) / 1000); timer.textContent = 'Прошло ' + s + ' с · обычно 30–90 секунд'; }, 1000);
+    fetch('/admin/api/ai/generate', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': window.CSRF }, body: JSON.stringify(data) })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        clearInterval(iv);
+        if (d.ok) { location.href = '/admin/articles/' + d.id; return; }
+        st.hidden = true; btn.disabled = false; err.hidden = false; err.textContent = d.error || 'Не удалось создать статью';
+      })
+      .catch(function () { clearInterval(iv); st.hidden = true; btn.disabled = false; err.hidden = false; err.textContent = 'Нет ответа от сервера блога. Попробуйте ещё раз.'; });
+  });
+})();
+</script>
+<%- include('_foot') %>

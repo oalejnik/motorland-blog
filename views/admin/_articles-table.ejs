@@ -1,0 +1,27 @@
+<% const statusNames = { draft: 'Черновик', published: 'Опубликовано', hidden: 'Скрыто' }; const nowStr = u.nowLocal(); %>
+<% if (!items.length) { %><div class="empty">Статей не найдено.</div><% } else { %>
+<div class="table-scroll">
+<table class="table">
+  <thead><tr><th>Статья</th><th>Тема / подтема</th><th>Статус</th><th>Дата публикации</th><th>Метки</th><th></th></tr></thead>
+  <tbody>
+  <% items.forEach(a => { const scheduled = a.status === 'published' && a.published_at > nowStr; %>
+    <tr>
+      <td><a class="strong" href="/admin/articles/<%= a.id %>"><%= a.title %></a><div class="sub"><%= a.url %></div></td>
+      <td><%= a.topic_name %><% if (a.subtopic_name) { %><div class="sub">→ <%= a.subtopic_name %></div><% } %></td>
+      <td><span class="badge badge-<%= scheduled ? 'scheduled' : a.status %>"><%= scheduled ? 'Запланировано' : statusNames[a.status] %></span></td>
+      <td class="nowrap"><%= u.formatDate(a.published_at) %><div class="sub"><%= a.published_at.slice(11) %></div></td>
+      <td class="nowrap">
+        <% if (a.is_popular) { %><span class="tag" title="В блоке «Популярное», позиция <%= a.popular_order %>">Попул. #<%= a.popular_order %></span><% } %>
+        <% if (a.is_recommended) { %><span class="tag tag-blue">Рекоменд.</span><% } %>
+        <% if (a.exclude_from_new) { %><span class="tag tag-gray" title="Исключена из блока «Новые статьи»">Не в новых</span><% } %>
+      </td>
+      <td class="nowrap actions">
+        <a href="/admin/articles/<%= a.id %>">Изменить</a>
+        <a href="/admin/articles/<%= a.id %>/preview" target="_blank">Просмотр</a>
+      </td>
+    </tr>
+  <% }) %>
+  </tbody>
+</table>
+</div>
+<% } %>

@@ -1,0 +1,34 @@
+<%- include('_head') %>
+<form method="post" action="/admin/links" class="form-stack">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <div class="page-top">
+    <h1>Каталог и страницы сайта</h1>
+    <button class="btn btn-primary" type="submit">Сохранить</button>
+  </div>
+  <section class="panel">
+    <p class="hint">Эти ссылки появляются в окне «Внутренняя ссылка» в редакторе статьи вместе со статьями, темами и подтемами — их можно вставить в текст в один клик. Добавьте сюда категории каталога и важные страницы основного сайта.</p>
+    <div class="links-table" id="links-table">
+      <div class="links-row links-head"><span>Тип</span><span>Название</span><span>Адрес (URL)</span><span></span></div>
+      <% links.forEach(l => { %>
+      <div class="links-row">
+        <input type="hidden" name="id" value="<%= l.id %>">
+        <select name="kind"><option value="catalog" <%= l.kind === 'catalog' ? 'selected' : '' %>>Категория каталога</option><option value="page" <%= l.kind === 'page' ? 'selected' : '' %>>Страница сайта</option></select>
+        <input name="title" value="<%= l.title %>" placeholder="Например: Двигатели">
+        <input name="url" value="<%= l.url %>" placeholder="https://motorland.by/…">
+        <button type="button" class="icon-btn danger" data-remove>✕</button>
+      </div>
+      <% }) %>
+    </div>
+    <button type="button" class="btn btn-sm" id="link-add">+ Добавить ссылку</button>
+  </section>
+</form>
+<template id="link-tpl">
+  <div class="links-row">
+    <input type="hidden" name="id" value="">
+    <select name="kind"><option value="catalog">Категория каталога</option><option value="page">Страница сайта</option></select>
+    <input name="title" placeholder="Например: Двигатели">
+    <input name="url" placeholder="https://motorland.by/…">
+    <button type="button" class="icon-btn danger" data-remove>✕</button>
+  </div>
+</template>
+<%- include('_foot') %>

@@ -1,0 +1,75 @@
+<%
+  const m = typeof meta !== 'undefined' && meta ? meta : {};
+  const og = m.og || {};
+  const pageTitle = m.title || s.home_meta_title;
+%><!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= pageTitle %></title>
+  <% if (m.description) { %><meta name="description" content="<%= m.description %>"><% } %>
+  <% if (m.robots) { %><meta name="robots" content="<%= m.robots %>"><% } %>
+  <% if (m.canonical) { %><link rel="canonical" href="<%= m.canonical %>"><% } %>
+  <meta property="og:site_name" content="<%= s.site_name %>">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:type" content="<%= og.type || 'website' %>">
+  <meta property="og:title" content="<%= og.title || pageTitle %>">
+  <% if (og.description || m.description) { %><meta property="og:description" content="<%= og.description || m.description %>"><% } %>
+  <% if (m.canonical) { %><meta property="og:url" content="<%= m.canonical %>"><% } %>
+  <% if (og.image) { %><meta property="og:image" content="<%= og.image %>"><meta name="twitter:card" content="summary_large_image"><% } %>
+  <link rel="icon" href="/static/img/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/static/fonts/manrope-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/css/tokens.css?v=<%= appVersion %>">
+  <link rel="stylesheet" href="/static/css/blog.css?v=<%= appVersion %>">
+  <% if (s.cart_script_url) { %><script src="<%= s.cart_script_url %>" defer></script><% } %>
+  <% if (typeof crumbs !== 'undefined' && crumbs && crumbs.length) { %>
+  <script type="application/ld+json"><%- JSON.stringify({
+    '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+    itemListElement: crumbs.map((c, i) => Object.assign({ '@type': 'ListItem', position: i + 1, name: c.title }, c.url ? { item: u.absUrl(c.url) } : {}))
+  }).replace(/</g, '\\u003c') %></script>
+  <% } %>
+</head>
+<body>
+<% if (typeof preview !== 'undefined' && preview) { %>
+  <div class="preview-bar">Предпросмотр статьи · статус: <b><%= { draft: 'Черновик', published: 'Опубликовано', hidden: 'Скрыто' }[article.status] %></b><% if (article.status === 'published' && article.published_at > u.nowLocal()) { %> · будет опубликована <%= u.formatDate(article.published_at) %> в <%= article.published_at.slice(11) %><% } %> · <a href="/admin/articles/<%= article.id %>">Вернуться к редактированию</a></div>
+<% } %>
+<% const topLinks = String(s.topbar_links || '').split(/\r?\n/).map(l => l.split('|').map(x => x.trim())).filter(l => l[0] && l[1]); %>
+<% if (topLinks.length) { %>
+<div class="topbar"><div class="container topbar-inner">
+  <% topLinks.forEach(l => { %><a href="<%= l[1] %>"><%= l[0] %></a><% }) %>
+</div></div>
+<% } %>
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="logo" href="<%= s.main_site_url %>" aria-label="<%= s.site_name %> — на главную сайта">
+      <img src="/static/img/logo.webp" alt="<%= s.site_name %>" width="257" height="35">
+    </a>
+    <a class="logo-blog" href="<%= u.blogUrl() %>">Блог</a>
+    <form class="header-search" action="<%= u.blogUrl('search/') %>" method="get" role="search">
+      <label class="ml-field"><%- u.icon('search', 16) %><input type="search" name="q" placeholder="Найти статью…" aria-label="Поиск по блогу" value="<%= typeof q !== 'undefined' ? q : '' %>"></label>
+      <button class="ml-btn ml-btn--secondary ml-btn--sm" type="submit">Найти</button>
+    </form>
+    <a class="ml-btn ml-btn--primary ml-btn--sm header-cta" href="<%= s.catalog_url %>"><%= s.catalog_button_text %><%- u.icon('arrowRight', 16) %></a>
+    <button class="burger" type="button" aria-label="Меню"><span></span><span></span><span></span></button>
+  </div>
+  <div class="container">
+    <nav class="main-nav" aria-label="Разделы блога">
+      <a href="<%= u.blogUrl() %>" class="<%= currentPath === u.blogUrl() ? 'active' : '' %>">Все статьи</a>
+      <a href="<%= u.blogUrl('popular/') %>" class="<%= currentPath === u.blogUrl('popular/') ? 'active' : '' %>">Популярное</a>
+      <a href="<%= u.blogUrl('recommended/') %>" class="<%= currentPath === u.blogUrl('recommended/') ? 'active' : '' %>">Рекомендуем</a>
+      <div class="nav-topics">
+        <button type="button" class="nav-topics-btn" aria-expanded="false">Темы <%- u.icon('chevronDown', 16) %></button>
+        <div class="nav-topics-menu">
+          <% (sidebarTopics || []).forEach(t => { %><a href="<%= t.url %>"><%= t.name %></a><% }) %>
+        </div>
+      </div>
+      <a href="<%= s.catalog_url %>" class="nav-catalog">Каталог запчастей</a>
+    </nav>
+  </div>
+</header>
+<% if (typeof crumbs !== 'undefined' && crumbs && crumbs.length) { %>
+<nav class="container ml-crumbs breadcrumbs" aria-label="Хлебные крошки"><ol>
+  <% crumbs.forEach((c, i) => { %><li><% if (i) { %><%- u.icon('chevronRight', 14) %><% } %><% if (c.url) { %><a href="<%= c.url %>"><%= c.title %></a><% } else { %><span aria-current="page"><%= u.truncate(c.title, 70) %></span><% } %></li><% }) %>
+</ol></nav>
+<% } %>

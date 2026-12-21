@@ -1,0 +1,11 @@
+<%- include('_head') %>
+<main class="container notfound message-page">
+  <div class="message-icon" aria-hidden="true"><%- u.icon('mail', 32) %></div>
+  <h1><%= title %></h1>
+  <p class="muted"><%= text %></p>
+  <% if (form) { %>
+  <form method="post" action="<%= form.action %>"><button class="ml-btn ml-btn--primary ml-btn--md" type="submit"><%= form.button %></button></form>
+  <% } %>
+  <p style="margin-top:24px"><a class="ml-btn ml-btn--link" href="<%= u.blogUrl() %>">Перейти на главную блога <%- u.icon('arrowRight', 16) %></a></p>
+</main>
+<%- include('_foot') %>

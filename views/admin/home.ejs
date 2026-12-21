@@ -1,0 +1,105 @@
+<%- include('_head') %>
+<%
+  const popular = articles.filter(a => a.is_popular).sort((a, b) => a.popular_order - b.popular_order);
+  const recommended = articles.filter(a => a.is_recommended);
+  const excluded = articles.filter(a => a.exclude_from_new);
+  const sideTopics = topics.slice().sort((a, b) => (a.sidebar_order - b.sidebar_order) || (a.sort_order - b.sort_order));
+  const statusNames = { draft: 'черновик', published: '', hidden: 'скрыто' };
+  const item = (a, name, sortable) => `<li class="pick-item" data-id="${a.id}"><input type="hidden" name="${name}" value="${a.id}">${sortable ? '<span class="drag" title="Перетащите">⋮⋮</span>' : ''}<span class="pick-title">${u.escapeHtml(a.title)}${a.status !== 'published' ? ` <em class="tag tag-gray">${statusNames[a.status]}</em>` : ''}<small>${u.escapeHtml(a.topic)}</small></span>${sortable ? '<button type="button" class="icon-btn" data-move="-1" title="Выше">↑</button><button type="button" class="icon-btn" data-move="1" title="Ниже">↓</button>' : ''}<button type="button" class="icon-btn danger" data-remove title="Убрать">✕</button></li>`;
+%>
+<form method="post" action="/admin/home" class="form-stack">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <div class="page-top">
+    <h1>Главная блога <small class="muted"><%= u.blogUrl() %></small></h1>
+    <div class="page-actions"><a class="btn" href="<%= u.blogUrl() %>" target="_blank">Открыть ↗</a><button class="btn btn-primary" type="submit">Сохранить</button></div>
+  </div>
+
+  <section class="panel">
+    <h2>Заголовок и SEO</h2>
+    <label class="field"><span>H1 главной страницы</span><input name="home_h1" value="<%= s.home_h1 %>" required></label>
+    <label class="field"><span>Краткое описание блога</span><textarea name="home_description" rows="3"><%= s.home_description %></textarea></label>
+    <div class="grid-2">
+      <label class="field"><span>Title <em class="counter" data-for="home_meta_title" data-max="65"></em></span><input name="home_meta_title" value="<%= s.home_meta_title %>"></label>
+      <label class="field"><span>Description <em class="counter" data-for="home_meta_description" data-max="160"></em></span><textarea name="home_meta_description" rows="2"><%= s.home_meta_description %></textarea></label>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Блок «Популярное»</h2>
+      <label class="switch"><input type="checkbox" name="show_popular" value="1" <%= s.show_popular === '1' ? 'checked' : '' %>><span></span>Показывать</label>
+    </div>
+    <div class="grid-2">
+      <label class="field"><span>Заголовок блока</span><input name="popular_title" value="<%= s.popular_title %>"></label>
+      <label class="field"><span>Сколько статей показывать на главной</span><input type="number" name="popular_count" min="1" max="20" value="<%= s.popular_count %>"></label>
+    </div>
+    <p class="hint">Порядок меняется перетаскиванием или стрелками. Первая статья выводится крупно. Полный список — на странице «Популярное».</p>
+    <ol class="pick-list" data-sortable data-name="popular_ids"><%- popular.map(a => item(a, 'popular_ids', true)).join('') %></ol>
+    <select class="pick-add" data-target="popular_ids"><option value="">+ Добавить статью в «Популярное»…</option></select>
+  </section>
+
+  <section class="panel">
+    <h2>Статьи «Рекомендуем»</h2>
+    <p class="hint">Отмеченные статьи появляются на вкладке «Все статьи | Рекомендуем» и на странице «Рекомендуем».</p>
+    <ul class="pick-list" data-name="recommended_ids"><%- recommended.map(a => item(a, 'recommended_ids', false)).join('') %></ul>
+    <select class="pick-add" data-target="recommended_ids"><option value="">+ Отметить статью как «Рекомендуем»…</option></select>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Блок «Новые статьи»</h2>
+      <label class="switch"><input type="checkbox" name="show_new" value="1" <%= s.show_new === '1' ? 'checked' : '' %>><span></span>Показывать</label>
+    </div>
+    <div class="grid-2">
+      <label class="field"><span>Заголовок блока</span><input name="new_title" value="<%= s.new_title %>"></label>
+      <label class="field"><span>Количество статей</span><input type="number" name="new_count" min="1" max="20" value="<%= s.new_count %>"></label>
+    </div>
+    <p class="hint">Формируется автоматически по дате публикации. Здесь можно исключить отдельные статьи из блока.</p>
+    <ul class="pick-list" data-name="exclude_new_ids"><%- excluded.map(a => item(a, 'exclude_new_ids', false)).join('') %></ul>
+    <select class="pick-add" data-target="exclude_new_ids"><option value="">+ Исключить статью из «Новых статей»…</option></select>
+  </section>
+
+  <section class="panel">
+    <h2>Список «Все статьи»</h2>
+    <div class="grid-2">
+      <label class="field"><span>Заголовок вкладки</span><input name="all_title" value="<%= s.all_title %>"></label>
+      <label class="field"><span>Статей на странице (для всех списков)</span><input type="number" name="per_page" min="4" max="60" value="<%= s.per_page %>"></label>
+    </div>
+    <p class="hint">Фильтр «Все темы» строится автоматически из видимых тем.</p>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Блок подписки на обновления</h2>
+      <label class="switch"><input type="checkbox" name="show_subscribe" value="1" <%= s.show_subscribe === '1' ? 'checked' : '' %>><span></span>Показывать</label>
+    </div>
+    <div class="grid-2">
+      <label class="field"><span>Заголовок</span><input name="subscribe_title" value="<%= s.subscribe_title %>"></label>
+      <label class="field"><span>Текст</span><input name="subscribe_text" value="<%= s.subscribe_text %>"></label>
+    </div>
+    <p class="hint">Адреса подписчиков собираются в разделе <a href="/admin/subscribers">«Подписчики»</a>, их можно выгрузить в CSV.</p>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Темы в правой колонке</h2>
+      <label class="switch"><input type="checkbox" name="show_sidebar_topics" value="1" <%= s.show_sidebar_topics === '1' ? 'checked' : '' %>><span></span>Показывать</label>
+    </div>
+    <label class="field"><span>Заголовок блока</span><input name="sidebar_topics_title" value="<%= s.sidebar_topics_title %>"></label>
+    <p class="hint">Отметьте темы, которые выводятся справа, и задайте порядок перетаскиванием. Скрытые темы не показываются нигде.</p>
+    <ol class="pick-list" data-sortable>
+      <% sideTopics.forEach(t => { %>
+      <li class="pick-item">
+        <input type="hidden" name="sidebar_order_ids" value="<%= t.id %>">
+        <span class="drag">⋮⋮</span>
+        <label class="check"><input type="checkbox" name="sidebar_ids" value="<%= t.id %>" <%= t.show_in_sidebar ? 'checked' : '' %>> <span class="pick-title"><%= t.name %><% if (!t.is_visible) { %> <em class="tag tag-gray">тема скрыта</em><% } %><small><%= t.published_count %> опубл. статей</small></span></label>
+        <button type="button" class="icon-btn" data-move="-1">↑</button><button type="button" class="icon-btn" data-move="1">↓</button>
+      </li>
+      <% }) %>
+    </ol>
+  </section>
+
+  <div class="sticky-save"><button class="btn btn-primary" type="submit">Сохранить изменения</button></div>
+</form>
+<script>window.ARTICLES = <%- JSON.stringify(articles.map(a => ({ id: a.id, title: a.title, topic: a.topic, status: a.status }))).replace(/</g, '\\u003c') %>;</script>
+<%- include('_foot') %>

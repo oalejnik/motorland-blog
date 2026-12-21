@@ -1,0 +1,27 @@
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div>
+      <a class="footer-logo" href="<%= s.main_site_url %>"><img src="/static/img/logo-white.png?v=1" alt="<%= s.site_name %>" width="220" height="30"></a>
+      <p class="muted">Контрактные и новые автозапчасти с доставкой. Блог о ремонте, обслуживании и подборе запчастей.</p>
+    </div>
+    <div>
+      <div class="footer-title">Блог</div>
+      <a href="<%= u.blogUrl() %>">Все статьи</a>
+      <a href="<%= u.blogUrl('popular/') %>">Популярное</a>
+      <a href="<%= u.blogUrl('recommended/') %>">Рекомендуем</a>
+    </div>
+    <div class="footer-topics">
+      <div class="footer-title">Темы</div>
+      <% (sidebarTopics || []).slice(0, 8).forEach(t => { %><a href="<%= t.url %>"><%= t.name %></a><% }) %>
+    </div>
+    <div>
+      <div class="footer-title"><%= s.site_name %></div>
+      <a href="<%= s.main_site_url %>">Главная сайта</a>
+      <a href="<%= s.catalog_url %>"><%= s.catalog_button_text %></a>
+    </div>
+  </div>
+  <div class="container footer-bottom">© <%= new Date().getFullYear() %> <%= s.site_name %></div>
+</footer>
+<script src="/static/js/blog.js?v=<%= appVersion %>" defer></script>
+</body>
+</html>

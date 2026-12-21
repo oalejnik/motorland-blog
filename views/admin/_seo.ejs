@@ -1,0 +1,10 @@
+<section class="panel seo-panel">
+  <div class="panel-head"><h2>SEO</h2><% if (typeof aiSeo !== 'undefined' && aiSeo) { %><button type="button" class="btn btn-sm btn-ai" id="ai-seo">✦ Заполнить с DeepSeek</button><% } %></div>
+  <label class="field"><span>Title <em class="counter" data-max="65"></em></span><input name="meta_title" value="<%= item.meta_title %>" placeholder="Если пусто — используется название" data-serp="title"></label>
+  <label class="field"><span>Description <em class="counter" data-max="160"></em></span><textarea name="meta_description" rows="3" placeholder="Если пусто — используется краткое описание" data-serp="desc"><%= item.meta_description %></textarea></label>
+  <div class="serp" aria-hidden="true">
+    <div class="serp-url"><%= siteUrl.replace(/^https?:\/\//, '') %><span data-serp-url><%= typeof serpUrl !== 'undefined' ? serpUrl : '' %></span></div>
+    <div class="serp-title" data-serp-title-out></div>
+    <div class="serp-desc" data-serp-desc-out></div>
+  </div>
+</section>

@@ -1,0 +1,22 @@
+<%- include('_head') %>
+<div class="page-top">
+  <h1>Обзор</h1>
+  <div class="page-actions"><a class="btn btn-ai" href="/admin/articles/ai">✦ Создать с DeepSeek</a><a class="btn btn-primary" href="/admin/articles/new">+ Добавить статью</a></div>
+</div>
+<div class="stats">
+  <a class="stat" href="/admin/articles?status=published"><b><%= counts.published %></b><span>опубликовано</span></a>
+  <a class="stat" href="/admin/articles?status=draft"><b><%= counts.drafts %></b><span>черновиков</span></a>
+  <a class="stat" href="/admin/topics"><b><%= counts.topics %></b><span>тем</span></a>
+  <a class="stat" href="/admin/subtopics"><b><%= counts.subtopics %></b><span>подтем</span></a>
+  <a class="stat" href="/admin/subscribers"><b><%= counts.subscribers %></b><span>подписчиков</span></a>
+</div>
+<div class="panel">
+  <div class="panel-head"><h2>Последние статьи</h2><a href="/admin/articles">Все статьи →</a></div>
+  <%- include('_articles-table', { items: recent }) %>
+</div>
+<div class="grid-3">
+  <a class="quick" href="/admin/home"><b>Главная блога</b><span>H1, описание, «Популярное», «Рекомендуем», «Новые статьи», подписка, темы справа</span></a>
+  <a class="quick" href="/admin/topics/new"><b>Новая тема</b><span>Тема с собственным URL, H1, Title и Description</span></a>
+  <a class="quick" href="/admin/subtopics/new"><b>Новая подтема</b><span>Подтема внутри основной темы: /blog/тема/подтема/</span></a>
+</div>
+<%- include('_foot') %>

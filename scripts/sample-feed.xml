@@ -1,0 +1,709 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<yml_catalog date="2026-12-05 12:00">
+<shop>
+<name>Motorland</name>
+<currencies><currency id="BYN" rate="1"/></currencies>
+<offers>
+<offer available="true" id="11981903">
+<url>https://motorland.by/auto-parts/chevrolet/malibu/2018-2025/absorber-bampera-penoplast/sku-21534162/</url>
+<price>30.000</price>
+<currencyId>BYN</currencyId>
+<categoryId>0</categoryId>
+<vendorCode>21534162</vendorCode>
+<picture>https://media.motorland.by/part1/11981903/1.jpg</picture>
+<name>Абсорбер бампера (пенопласт) задний</name>
+<vendor>Chevrolet</vendor>
+<model>Malibu 2018-2025</model>
+<description>Констр. номер: 84095274 Год: 2021 Маркировка двигателя: LFV</description>
+<param name="Маркировка двигателя">LFV</param>
+<param name="Марка">Chevrolet</param>
+<param name="Модель">Malibu 2018-2025</param>
+<param name="Название запчасти">Абсорбер бампера (пенопласт) задний</param>
+<param name="Конструкционный номер">84095274</param>
+<param name="Категория запчасти">Кузов</param>
+<param name="new">true</param>
+<param name="скидка">false</param>
+</offer>
+<offer available="true" id="11982001">
+<url>https://motorland.by/auto-parts/sku-21535001/</url>
+<price>167.000</price>
+<currencyId>BYN</currencyId>
+<categoryId>0</categoryId>
+<vendorCode>21535001</vendorCode>
+
+<name>Радиатор основной</name>
+<vendor>Volkswagen</vendor>
+<model>Passat B6 2005-2010</model>
+<description>Констр. номер: 1K0121251DM Год: 2010 Маркировка двигателя: BKP</description>
+<param name="Маркировка двигателя">BKP</param>
+<param name="Марка">Volkswagen</param>
+<param name="Модель">Passat B6 2005-2010</param>
+<param name="Название запчасти">Радиатор основной</param>
+<param name="Конструкционный номер">1K0121251DM</param>
+<param name="Категория запчасти">Охлаждение</param>
+<param name="new">false</param>
+<param name="скидка">true</param>
+</offer>
+<offer available="false" id="11982002">
+<url>https://motorland.by/auto-parts/sku-21535002/</url>
+<price>138.000</price>
+<currencyId>BYN</currencyId>
+<categoryId>0</categoryId>
+<vendorCode>21535002</vendorCode>
+
+<name>Радиатор основной</name>
+<vendor>Volkswagen</vendor>
+<model>Passat B6 2005-2010</model>
+<description>Констр. номер: 1K0121251DM Год: 2017 Маркировка двигателя: BKP</description>
+<param name="Маркировка двигателя">BKP</param>
+<param name="Марка">Volkswagen</param>
+<param name="Модель">Passat B6 2005-2010</param>
+<param name="Название запчасти">Радиатор основной</param>
+<param name="Конструкционный номер">1K0121251DM</param>
+<param name="Категория запчасти">Охлаждение</param>
+<param name="new">true</param>
+<param name="скидка">false</param>
+</offer>
+<offer available="false" id="11982003">
+<url>https://motorland.by/auto-parts/sku-21535003/</url>
+<price>181.000</price>
+<currencyId>BYN</currencyId>
+<categoryId>0</categoryId>
+<vendorCode>21535003</vendorCode>
+
+<name>Радиатор основной</name>
+<vendor>Volkswagen</vendor>
+<model>Passat B6 2005-2010</model>
+<description>Констр. номер: 3C0121253AR Год: 2009 Маркировка двигателя: BLR</description>
+<param name="Маркировка двигателя">BLR</param>
+<param name="Марка">Volkswagen</param>
+<param name="Модель">Passat B6 2005-2010</param>
+<param name="Название запчасти">Радиатор основной</param>
+<param name="Конструкционный номер">3C0121253AR</param>
+<param name="Категория запчасти">Охлаждение</param>
+<param name="new">true</param>
+<param name="скидка">false</param>
+</offer>
+<offer available="false" id="11982004">
+<url>https://motorland.by/auto-parts/sku-21535004/</url>
+<price>197.000</price>
+<currencyId>BYN</currencyId>
+<categoryId>0</categoryId>
+<vendorCode>21535004</vendorCode>
+
+<name>Радиатор основной</name>
+<vendor>Volkswagen</vendor>
+<model>Passat B6 2005-2010</model>
+<description>Констр. номер: 3C0121253AR Год: 2011 Маркировка двигателя: BLR</description>
+<param name="Маркировка двигателя">BLR</param>
+<param name="Марка">Volkswagen</param>
+<param name="Модель">Passat B6 2005-2010</param>
+<param name="Название запчасти">Радиатор основной</param>
+<param name="Конструкционный номер">3C0121253AR</param>
+<param name="Категория запчасти">Охлаждение</param>
+<param name="new">false</param>
+<param name="скидка">false</param>
+</offer>
+<offer available="true" id="11982005">
+<url>https://motorland.by/auto-parts/sku-21535005/</url>
+<price>200.000</price>
+<currencyId>BYN</currencyId>
+<categoryId>0</categoryId>
+<vendorCode>21535005</vendorCode>
+
+<name>Радиатор основной</name>
+<vendor>Volkswagen</vendor>
+<model>Passat B6 2005-2010</model>
+<description>Констр. номер: 1K0121251DM Год: 2008 Маркировка двигателя: BMP</description>
+<param name="Маркировка двигателя">BMP</param>
+<param name="Марка">Volkswagen</param>
+<param name="Модель">Passat B6 2005-2010</param>
+<param name="Название запчасти">Радиатор основной</param>
+<param name="Конструкционный номер">1K0121251DM</param>
+<param name="Категория запчасти">Охлаждение</param>
+<param name="new">false</param>
+<param name="скидка">true</param>
+</offer>
+<offer available="true" id="11982006">
+<url>https://motorland.by/auto-parts/sku-21535006/</url>
+<price>162.000</price>
+<currencyId>BYN</currencyId>
+<categoryId>0</categoryId>
+<vendorCode>21535006</vendorCode>
+
+<name>Радиатор основной</name>
+<vendor>Volkswagen</vendor>
+<model>Passat B6 2005-2010</model>
+<description>Констр. номер: 1K0121251DM Год: 2010 Маркировка двигателя: BMP</description>
+<param name="Маркировка двигателя">BMP</param>
+<param name="Марка">Volkswagen</param>
+<param name="Модель">Passat B6 2005-2010</param>
+<param name="Название запчасти">Радиатор основной</param>
+<param name="Конструкционный номер">1K0121251DM</param>
+<param name="Категория запчасти">Охлаждение</param>
+<param name="new">false</param>
+<param name="скидка">false</param>
+</offer>
+<offer available="true" id="11982007">
+<url>https://motorland.by/auto-parts/sku-21535007/</url>
+<price>165.000</price>
+<currencyId>BYN</currencyId>
+<categoryId>0</categoryId>
+<vendorCode>21535007</vendorCode>
+
+<name>Радиатор кондиционера</name>
+<vendor>Volkswagen</vendor>
+<model>Passat B6 2005-2010</model>
+<description>Констр. номер: 3C0820411B Год: 2009 Маркировка двигателя: BKP</description>
+<param name="Маркировка двигателя">BKP</param>
+<param name="Марка">Volkswagen</param>
+<param name="Модель">Passat B6 2005-2010</param>
+<param name="Название запчасти">Радиатор кондиционера</param>
+<param name="Конструкционный номер">3C0820411B</param>
+<param name="Категория запчасти">Охлаждение</param>
+<param name="new">false</param>
+<param name="скидка">false</param>
+</offer>
+<offer available="true" id="11982008">
+<url>https://motorland.by/auto-parts/sku-21535008/</url>
+<price>152.000</price>
+<currencyId>BYN</currencyId>
+<categoryId>0</categoryId>
+<vendorCode>21535008</vendorCode>
+
+<name>Радиатор кондиционера</name>
+<vendor>Volkswagen</vendor>
+<model>Passat B6 2005-2010</model>
+<description>Констр. номер: 3C0820411B Год: 2009 Маркировка двигателя: BKP</description>
+<param name="Маркировка двигателя">BKP</param>
+<param name="Марка">Volkswagen</param>
+<param name="Модель">Passat B6 2005-2010</param>
+<param name="Название запчасти">Радиатор кондиционера</param>
+<param name="Конструкционный номер">3C0820411B</param>
+<param name="Категория запчасти">Охлаждение</param>
+<param name="new">false</param>
+<param name="скидка">false</param>
+</offer>
+<offer available="true" id="11982009">
+<url>https://motorland.by/auto-parts/sku-21535009/</url>
+<price>2573.000</price>
+<currencyId>BYN</currencyId>
+<categoryId>0</categoryId>
+<vendorCode>21535009</vendorCode>
+
+<name>Двигатель (ДВС)</name>
+<vendor>Volkswagen</vendor>
+<model>Passat B6 2005-2010</model>
+<description>Констр. номер: 03G100035G Год: 2013 Маркировка двигателя: BKP</description>
+<param name="Маркировка двигателя">BKP</param>
+<param name="Марка">Volkswagen</param>
+<param name="Модель">Passat B6 2005-2010</param>
+<param name="Название запчасти">Двигатель (ДВС)</param>
+<param name="Конструкционный номер">03G100035G</param>
+<param name="Категория запчасти">Двигатель</param>
+<param name="new">false</param>
+<param name="скидка">false</param>
+</offer>
+<offer available="true" id="11982010">
+<url>https://motorland.by/auto-parts/sku-21535010/</url>
+<price>2097.000</price>
+<currencyId>BYN</currencyId>
+<categoryId>0</categoryId>
+<vendorCode>21535010</vendorCode>
+
+<name>Двигатель (ДВС)</name>
+<vendor>Volkswagen</vendor>
+<model>Passat B6 2005-2010</model>
+<description>Констр. номер: 03G100035G Год: 2010 Маркировка двигателя: BKP</description>
+<param name="Маркировка двигателя">BKP</param>
+<param name="Марка">Volkswagen</param>
+<param name="Модель">Passat B6 2005-2010</param>
+<param name="Название запчасти">Двигатель (ДВС)</param>
+<param name="Конструкционный номер">03G100035G</param>
+<param name="Категория запчасти">Двигатель</param>
+<param name="new">false</param>
+<param name="скидка">true</param>
+</offer>
+<offer available="true" id="11982011">
+<url>https://motorland.by/auto-parts/sku-21535011/</url>
+<price>2562.000</price>
+<currencyId>BYN</currencyId>
+<categoryId>0</categoryId>
+<vendorCode>21535011</vendorCode>
+
+<name>Двигатель (ДВС)</name>
+<vendor>Volkswagen</vendor>
+<model>Passat B6 2005-2010</model>
+<description>Констр. номер: 03G100098X Год: 2013 Маркировка двигателя: BMP</description>
+<param name="Маркировка двигателя">BMP</param>
+<param name="Марка">Volkswagen</param>
+<param name="Модель">Passat B6 2005-2010</param>
+<param name="Название запчасти">Двигатель (ДВС)</param>
+<param name="Конструкционный номер">03G100098X</param>
+<param name="Категория запчасти">Двигатель</param>
+<param name="new">false</param>
+<param name="скидка">false</param>
+</offer>
+<offer available="true" id="11982012">
+<url>https://motorland.by/auto-parts/sku-21535012/</url>
+<price>1878.000</price>
+<currencyId>BYN</currencyId>
+<categoryId>0</categoryId>
+<vendorCode>21535012</vendorCode>
+
+<name>Двигатель (ДВС)</name>
+<vendor>Volkswagen</vendor>
+<model>Passat B6 2005-2010</model>
+<description>Констр. номер: 03G100098X Год: 2014 Маркировка двигателя: BMP</description>
+<param name="Маркировка двигателя">BMP</param>
+<param name="Марка">Volkswagen</param>
+<param name="Модель">Passat B6 2005-2010</param>
+<param name="Название запчасти">Двигатель (ДВС)</param>
+<param name="Конструкционный номер">03G100098X</param>
+<param name="Категория запчасти">Двигатель</param>
+<param name="new">true</param>
+<param name="скидка">false</param>
+</offer>
+<offer available="true" id="11982013">
+<url>https://motorland.by/auto-parts/sku-21535013/</url>
+<price>179.000</price>
+<currencyId>BYN</currencyId>
+<categoryId>0</categoryId>
+<vendorCode>21535013</vendorCode>
+
+<name>Радиатор основной</name>
+<vendor>Volkswagen</vendor>
+<model>Golf 7 2012-2020</model>
+<description>Констр. номер: 5Q0121251GB Год: 2018 Маркировка двигателя: CJZA</description>
+<param name="Маркировка двигателя">CJZA</param>
+<param name="Марка">Volkswagen</param>
+<param name="Модель">Golf 7 2012-2020</param>
+<param name="Название запчасти">Радиатор основной</param>
+<param name="Конструкционный номер">5Q0121251GB</param>
+<param name="Категория запчасти">Охлаждение</param>
+<param name="new">true</param>
+<param name="скидка">false</param>
+</offer>
+<offer available="true" id="11982014">
+<url>https://motorland.by/auto-parts/sku-21535014/</url>
+<price>229.000</price>
+<currencyId>BYN</currencyId>
+<categoryId>0</categoryId>
+<vendorCode>21535014</vendorCode>
+
+<name>Радиатор основной</name>
+<vendor>Volkswagen</vendor>
+<model>Golf 7 2012-2020</model>
+<description>Констр. номер: 5Q0121251GB Год: 2013 Маркировка двигателя: CJZA</description>
+<param name="Маркировка двигателя">CJZA</param>
+<param name="Марка">Volkswagen</param>
+<param name="Модель">Golf 7 2012-2020</param>
+<param name="Название запчасти">Радиатор основной</param>
+<param name="Конструкционный номер">5Q0121251GB</param>
+<param name="Категория запчасти">Охлаждение</param>
+<param name="new">false</param>
+<param name="скидка">false</param>
+</offer>
+<offer available="true" id="11982015">
+<url>https://motorland.by/auto-parts/sku-21535015/</url>
+<price>183.000</price>
+<currencyId>BYN</currencyId>
+<categoryId>0</categoryId>
+<vendorCode>21535015</vendorCode>
+
+<name>Радиатор основной</name>
+<vendor>Opel</vendor>
+<model>Astra J 2009-2015</model>
+<description>Констр. номер: 13267653 Год: 2009 Маркировка двигателя: A16XER</description>
+<param name="Маркировка двигателя">A16XER</param>
+<param name="Марка">Opel</param>
+<param name="Модель">Astra J 2009-2015</param>
+<param name="Название запчасти">Радиатор основной</param>
+<param name="Конструкционный номер">13267653</param>
+<param name="Категория запчасти">Охлаждение</param>
+<param name="new">false</param>
+<param name="скидка">false</param>
+</offer>
+<offer available="true" id="11982016">
+<url>https://motorland.by/auto-parts/sku-21535016/</url>
+<price>134.000</price>
+<currencyId>BYN</currencyId>
+<categoryId>0</categoryId>
+<vendorCode>21535016</vendorCode>
+
+<name>Радиатор основной</name>
+<vendor>Opel</vendor>
+<model>Astra J 2009-2015</model>
+<description>Констр. номер: 13267653 Год: 2019 Маркировка двигателя: A16XER</description>
+<param name="Маркировка двигателя">A16XER</param>
+<param name="Марка">Opel</param>
+<param name="Модель">Astra J 2009-2015</param>
+<param name="Название запчасти">Радиатор основной</param>
+<param name="Конструкционный номер">13267653</param>
+<param name="Категория запчасти">Охлаждение</param>
+<param name="new">false</param>
+<param name="скидка">false</param>
+</offer>
+<offer available="false" id="11982017">
+<url>https://motorland.by/auto-parts/sku-21535017/</url>
+<price>182.000</price>
+<currencyId>BYN</currencyId>
+<categoryId>0</categoryId>
+<vendorCode>21535017</vendorCode>
+
+<name>Радиатор основной</name>
+<vendor>Opel</vendor>
+<model>Astra J 2009-2015</model>
+<description>Констр. номер: 13267653 Год: 2019 Маркировка двигателя: A14NET</description>
+<param name="Маркировка двигателя">A14NET</param>
+<param name="Марка">Opel</param>
+<param name="Модель">Astra J 2009-2015</param>
+<param name="Название запчасти">Радиатор основной</param>
+<param name="Конструкционный номер">13267653</param>
+<param name="Категория запчасти">Охлаждение</param>
+<param name="new">false</param>
+<param name="скидка">false</param>
+</offer>
+<offer available="true" id="11982018">
+<url>https://motorland.by/auto-parts/sku-21535018/</url>
+<price>184.000</price>
+<currencyId>BYN</currencyId>
+<categoryId>0</categoryId>
+<vendorCode>21535018</vendorCode>
+
+<name>Радиатор основной</name>
+<vendor>Opel</vendor>
+<model>Astra J 2009-2015</model>
+<description>Констр. номер: 13267653 Год: 2010 Маркировка двигателя: A14NET</description>
+<param name="Маркировка двигателя">A14NET</param>
+<param name="Марка">Opel</param>
+<param name="Модель">Astra J 2009-2015</param>
+<param name="Название запчасти">Радиатор основной</param>
+<param name="Конструкционный номер">13267653</param>
+<param name="Категория запчасти">Охлаждение</param>
+<param name="new">false</param>
+<param name="скидка">false</param>
+</offer>
+<offer available="true" id="11982019">
+<url>https://motorland.by/auto-parts/sku-21535019/</url>
+<price>41.000</price>
+<currencyId>BYN</currencyId>
+<categoryId>0</categoryId>
+<vendorCode>21535019</vendorCode>
+
+<name>Термостат</name>
+<vendor>Opel</vendor>
+<model>Astra J 2009-2015</model>
+<description>Констр. номер: 55593034 Год: 2019 Маркировка двигателя: A14NET</description>
+<param name="Маркировка двигателя">A14NET</param>
+<param name="Марка">Opel</param>
+<param name="Модель">Astra J 2009-2015</param>
+<param name="Название запчасти">Термостат</param>
+<param name="Конструкционный номер">55593034</param>
+<param name="Категория запчасти">Охлаждение</param>
+<param name="new">true</param>
+<param name="скидка">false</param>
+</offer>
+<offer available="true" id="11982020">
+<url>https://motorland.by/auto-parts/sku-21535020/</url>
+<price>34.000</price>
+<currencyId>BYN</currencyId>
+<categoryId>0</categoryId>
+<vendorCode>21535020</vendorCode>
+
+<name>Термостат</name>
+<vendor>Opel</vendor>
+<model>Astra J 2009-2015</model>
+<description>Констр. номер: 55593034 Год: 2015 Маркировка двигателя: A14NET</description>
+<param name="Маркировка двигателя">A14NET</param>
+<param name="Марка">Opel</param>
+<param name="Модель">Astra J 2009-2015</param>
+<param name="Название запчасти">Термостат</param>
+<param name="Конструкционный номер">55593034</param>
+<param name="Категория запчасти">Охлаждение</param>
+<param name="new">false</param>
+<param name="скидка">false</param>
+</offer>
+<offer available="true" id="11982021">
+<url>https://motorland.by/auto-parts/sku-21535021/</url>
+<price>180.000</price>
+<currencyId>BYN</currencyId>
+<categoryId>0</categoryId>
+<vendorCode>21535021</vendorCode>
+
+<name>Радиатор основной</name>
+<vendor>Ford</vendor>
+<model>Focus 3 2011-2019</model>
+<description>Констр. номер: BV618005SA Год: 2016 Маркировка двигателя: PNDA</description>
+<param name="Маркировка двигателя">PNDA</param>
+<param name="Марка">Ford</param>
+<param name="Модель">Focus 3 2011-2019</param>
+<param name="Название запчасти">Радиатор основной</param>
+<param name="Конструкционный номер">BV618005SA</param>
+<param name="Категория запчасти">Охлаждение</param>
+<param name="new">true</param>
+<param name="скидка">false</param>
+</offer>
+<offer available="true" id="11982022">
+<url>https://motorland.by/auto-parts/sku-21535022/</url>
+<price>237.000</price>
+<currencyId>BYN</currencyId>
+<categoryId>0</categoryId>
+<vendorCode>21535022</vendorCode>
+
+<name>Радиатор основной</name>
+<vendor>Ford</vendor>
+<model>Focus 3 2011-2019</model>
+<description>Констр. номер: BV618005SA Год: 2011 Маркировка двигателя: PNDA</description>
+<param name="Маркировка двигателя">PNDA</param>
+<param name="Марка">Ford</param>
+<param name="Модель">Focus 3 2011-2019</param>
+<param name="Название запчасти">Радиатор основной</param>
+<param name="Конструкционный номер">BV618005SA</param>
+<param name="Категория запчасти">Охлаждение</param>
+<param name="new">true</param>
+<param name="скидка">true</param>
+</offer>
+<offer available="true" id="11982023">
+<url>https://motorland.by/auto-parts/sku-21535023/</url>
+<price>155.000</price>
+<currencyId>BYN</currencyId>
+<categoryId>0</categoryId>
+<vendorCode>21535023</vendorCode>
+
+<name>Радиатор основной</name>
+<vendor>Ford</vendor>
+<model>Focus 3 2011-2019</model>
+<description>Констр. номер: BV618005SA Год: 2015 Маркировка двигателя: XWDA</description>
+<param name="Маркировка двигателя">XWDA</param>
+<param name="Марка">Ford</param>
+<param name="Модель">Focus 3 2011-2019</param>
+<param name="Название запчасти">Радиатор основной</param>
+<param name="Конструкционный номер">BV618005SA</param>
+<param name="Категория запчасти">Охлаждение</param>
+<param name="new">false</param>
+<param name="скидка">true</param>
+</offer>
+<offer available="true" id="11982024">
+<url>https://motorland.by/auto-parts/sku-21535024/</url>
+<price>144.000</price>
+<currencyId>BYN</currencyId>
+<categoryId>0</categoryId>
+<vendorCode>21535024</vendorCode>
+
+<name>Радиатор основной</name>
+<vendor>Ford</vendor>
+<model>Focus 3 2011-2019</model>
+<description>Констр. номер: BV618005SA Год: 2016 Маркировка двигателя: XWDA</description>
+<param name="Маркировка двигателя">XWDA</param>
+<param name="Марка">Ford</param>
+<param name="Модель">Focus 3 2011-2019</param>
+<param name="Название запчасти">Радиатор основной</param>
+<param name="Конструкционный номер">BV618005SA</param>
+<param name="Категория запчасти">Охлаждение</param>
+<param name="new">false</param>
+<param name="скидка">false</param>
+</offer>
+<offer available="true" id="11982025">
+<url>https://motorland.by/auto-parts/sku-21535025/</url>
+<price>101.000</price>
+<currencyId>BYN</currencyId>
+<categoryId>0</categoryId>
+<vendorCode>21535025</vendorCode>
+
+<name>Помпа водяная (насос)</name>
+<vendor>Ford</vendor>
+<model>Focus 3 2011-2019</model>
+<description>Констр. номер: 1736213 Год: 2016 Маркировка двигателя: PNDA</description>
+<param name="Маркировка двигателя">PNDA</param>
+<param name="Марка">Ford</param>
+<param name="Модель">Focus 3 2011-2019</param>
+<param name="Название запчасти">Помпа водяная (насос)</param>
+<param name="Конструкционный номер">1736213</param>
+<param name="Категория запчасти">Охлаждение</param>
+<param name="new">false</param>
+<param name="скидка">false</param>
+</offer>
+<offer available="true" id="11982026">
+<url>https://motorland.by/auto-parts/sku-21535026/</url>
+<price>87.000</price>
+<currencyId>BYN</currencyId>
+<categoryId>0</categoryId>
+<vendorCode>21535026</vendorCode>
+
+<name>Помпа водяная (насос)</name>
+<vendor>Ford</vendor>
+<model>Focus 3 2011-2019</model>
+<description>Констр. номер: 1736213 Год: 2018 Маркировка двигателя: PNDA</description>
+<param name="Маркировка двигателя">PNDA</param>
+<param name="Марка">Ford</param>
+<param name="Модель">Focus 3 2011-2019</param>
+<param name="Название запчасти">Помпа водяная (насос)</param>
+<param name="Конструкционный номер">1736213</param>
+<param name="Категория запчасти">Охлаждение</param>
+<param name="new">false</param>
+<param name="скидка">false</param>
+</offer>
+<offer available="true" id="11982027">
+<url>https://motorland.by/auto-parts/sku-21535027/</url>
+<price>139.000</price>
+<currencyId>BYN</currencyId>
+<categoryId>0</categoryId>
+<vendorCode>21535027</vendorCode>
+
+<name>Радиатор основной</name>
+<vendor>Renault</vendor>
+<model>Megane 3 2008-2016</model>
+<description>Констр. номер: 214100005R Год: 2018 Маркировка двигателя: K9K</description>
+<param name="Маркировка двигателя">K9K</param>
+<param name="Марка">Renault</param>
+<param name="Модель">Megane 3 2008-2016</param>
+<param name="Название запчасти">Радиатор основной</param>
+<param name="Конструкционный номер">214100005R</param>
+<param name="Категория запчасти">Охлаждение</param>
+<param name="new">false</param>
+<param name="скидка">true</param>
+</offer>
+<offer available="false" id="11982028">
+<url>https://motorland.by/auto-parts/sku-21535028/</url>
+<price>182.000</price>
+<currencyId>BYN</currencyId>
+<categoryId>0</categoryId>
+<vendorCode>21535028</vendorCode>
+
+<name>Радиатор основной</name>
+<vendor>Renault</vendor>
+<model>Megane 3 2008-2016</model>
+<description>Констр. номер: 214100005R Год: 2009 Маркировка двигателя: K9K</description>
+<param name="Маркировка двигателя">K9K</param>
+<param name="Марка">Renault</param>
+<param name="Модель">Megane 3 2008-2016</param>
+<param name="Название запчасти">Радиатор основной</param>
+<param name="Конструкционный номер">214100005R</param>
+<param name="Категория запчасти">Охлаждение</param>
+<param name="new">false</param>
+<param name="скидка">true</param>
+</offer>
+<offer available="false" id="11982029">
+<url>https://motorland.by/auto-parts/sku-21535029/</url>
+<price>145.000</price>
+<currencyId>BYN</currencyId>
+<categoryId>0</categoryId>
+<vendorCode>21535029</vendorCode>
+
+<name>Радиатор основной</name>
+<vendor>Audi</vendor>
+<model>A4 B8 2007-2015</model>
+<description>Констр. номер: 8K0121251Q Год: 2009 Маркировка двигателя: CDHB</description>
+<param name="Маркировка двигателя">CDHB</param>
+<param name="Марка">Audi</param>
+<param name="Модель">A4 B8 2007-2015</param>
+<param name="Название запчасти">Радиатор основной</param>
+<param name="Конструкционный номер">8K0121251Q</param>
+<param name="Категория запчасти">Охлаждение</param>
+<param name="new">false</param>
+<param name="скидка">false</param>
+</offer>
+<offer available="true" id="11982030">
+<url>https://motorland.by/auto-parts/sku-21535030/</url>
+<price>152.000</price>
+<currencyId>BYN</currencyId>
+<categoryId>0</categoryId>
+<vendorCode>21535030</vendorCode>
+
+<name>Радиатор основной</name>
+<vendor>Audi</vendor>
+<model>A4 B8 2007-2015</model>
+<description>Констр. номер: 8K0121251Q Год: 2014 Маркировка двигателя: CDHB</description>
+<param name="Маркировка двигателя">CDHB</param>
+<param name="Марка">Audi</param>
+<param name="Модель">A4 B8 2007-2015</param>
+<param name="Название запчасти">Радиатор основной</param>
+<param name="Конструкционный номер">8K0121251Q</param>
+<param name="Категория запчасти">Охлаждение</param>
+<param name="new">true</param>
+<param name="скидка">false</param>
+</offer>
+<offer available="true" id="11982031">
+<url>https://motorland.by/auto-parts/sku-21535031/</url>
+<price>2292.000</price>
+<currencyId>BYN</currencyId>
+<categoryId>0</categoryId>
+<vendorCode>21535031</vendorCode>
+
+<name>Двигатель (ДВС)</name>
+<vendor>Audi</vendor>
+<model>A4 B8 2007-2015</model>
+<description>Констр. номер: 06H100033C Год: 2009 Маркировка двигателя: CDHB</description>
+<param name="Маркировка двигателя">CDHB</param>
+<param name="Марка">Audi</param>
+<param name="Модель">A4 B8 2007-2015</param>
+<param name="Название запчасти">Двигатель (ДВС)</param>
+<param name="Конструкционный номер">06H100033C</param>
+<param name="Категория запчасти">Двигатель</param>
+<param name="new">true</param>
+<param name="скидка">false</param>
+</offer>
+<offer available="true" id="11982032">
+<url>https://motorland.by/auto-parts/sku-21535032/</url>
+<price>2487.000</price>
+<currencyId>BYN</currencyId>
+<categoryId>0</categoryId>
+<vendorCode>21535032</vendorCode>
+
+<name>Двигатель (ДВС)</name>
+<vendor>Audi</vendor>
+<model>A4 B8 2007-2015</model>
+<description>Констр. номер: 06H100033C Год: 2012 Маркировка двигателя: CDHB</description>
+<param name="Маркировка двигателя">CDHB</param>
+<param name="Марка">Audi</param>
+<param name="Модель">A4 B8 2007-2015</param>
+<param name="Название запчасти">Двигатель (ДВС)</param>
+<param name="Конструкционный номер">06H100033C</param>
+<param name="Категория запчасти">Двигатель</param>
+<param name="new">true</param>
+<param name="скидка">true</param>
+</offer>
+<offer available="true" id="11982033">
+<url>https://motorland.by/auto-parts/sku-21535033/</url>
+<price>460.000</price>
+<currencyId>BYN</currencyId>
+<categoryId>0</categoryId>
+<vendorCode>21535033</vendorCode>
+
+<name>Фара передняя левая</name>
+<vendor>Chevrolet</vendor>
+<model>Malibu 2018-2025</model>
+<description>Констр. номер: 84250221 Год: 2019 Маркировка двигателя: LFV</description>
+<param name="Маркировка двигателя">LFV</param>
+<param name="Марка">Chevrolet</param>
+<param name="Модель">Malibu 2018-2025</param>
+<param name="Название запчасти">Фара передняя левая</param>
+<param name="Конструкционный номер">84250221</param>
+<param name="Категория запчасти">Кузов</param>
+<param name="new">true</param>
+<param name="скидка">true</param>
+</offer>
+<offer available="true" id="11982034">
+<url>https://motorland.by/auto-parts/sku-21535034/</url>
+<price>556.000</price>
+<currencyId>BYN</currencyId>
+<categoryId>0</categoryId>
+<vendorCode>21535034</vendorCode>
+
+<name>Фара передняя левая</name>
+<vendor>Chevrolet</vendor>
+<model>Malibu 2018-2025</model>
+<description>Констр. номер: 84250221 Год: 2010 Маркировка двигателя: LFV</description>
+<param name="Маркировка двигателя">LFV</param>
+<param name="Марка">Chevrolet</param>
+<param name="Модель">Malibu 2018-2025</param>
+<param name="Название запчасти">Фара передняя левая</param>
+<param name="Конструкционный номер">84250221</param>
+<param name="Категория запчасти">Кузов</param>
+<param name="new">false</param>
+<param name="скидка">false</param>
+</offer>
+</offers>
+</shop>
+</yml_catalog>

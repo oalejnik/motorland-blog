@@ -1,0 +1,9 @@
+<% if (typeof pager !== 'undefined' && pager) { %>
+<nav class="pager" aria-label="Страницы">
+  <% if (pager.prev) { %><a class="pager-arrow" href="<%= pager.prev %>" rel="prev" aria-label="Назад"><%- u.icon('chevronRight', 16, 'flip') %></a><% } %>
+  <% pager.list.forEach(p => { %>
+    <% if (p.n === '…') { %><span class="pager-gap">…</span><% } else if (p.current) { %><span class="current" aria-current="page"><%= p.n %></span><% } else { %><a href="<%= p.url %>"><%= p.n %></a><% } %>
+  <% }) %>
+  <% if (pager.next) { %><a class="pager-arrow" href="<%= pager.next %>" rel="next" aria-label="Вперёд"><%- u.icon('chevronRight', 16) %></a><% } %>
+</nav>
+<% } %>

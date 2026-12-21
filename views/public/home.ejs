@@ -1,0 +1,83 @@
+<%- include('_head') %>
+<main>
+  <section class="container page-intro">
+    <h1><%= s.home_h1 %></h1>
+    <% if (s.home_description) { %><p class="page-lead"><%= s.home_description %></p><% } %>
+  </section>
+
+  <div class="container layout">
+    <div class="content">
+      <% if (!filtered && popular.length) { const top = popular[0], rest = popular.slice(1, 4); %>
+      <section class="block">
+        <div class="block-head">
+          <h2><%= s.popular_title %></h2>
+          <a class="ml-btn ml-btn--link" href="<%= u.blogUrl('popular/') %>">Смотреть все <%- u.icon('arrowRight', 16) %></a>
+        </div>
+        <div class="popular-grid<%= rest.length ? '' : ' popular-grid--one' %>">
+          <a class="ml-featured" href="<%= top.url %>">
+            <% if (top.image) { %><img class="ml-thumb" src="<%= top.image %>" alt="<%= top.image_alt || top.title %>"><% } else { %><span class="ml-thumb ml-thumb--empty"><%- u.icon('part', 48) %></span><% } %>
+            <span class="ml-featured__shade"></span>
+            <span class="ml-featured__body">
+              <span class="ml-featured__tags"><span class="ml-tag ml-tag--blue ml-tag--pill"><%= top.topic_name %></span><% if (top.subtopic_name) { %><span class="ml-tag ml-tag--light"><%= top.subtopic_name %></span><% } %></span>
+              <span class="ml-featured__title"><%= top.title %></span>
+            </span>
+          </a>
+          <% if (rest.length) { %>
+          <div class="popular-side">
+            <% rest.forEach(a => { %>
+            <a class="pop-item" href="<%= a.url %>">
+              <% if (a.image) { %><img class="ml-thumb" src="<%= a.image %>" alt="" loading="lazy"><% } else { %><span class="ml-thumb ml-thumb--empty"><%- u.icon('part', 20) %></span><% } %>
+              <span class="pop-item__body">
+                <span class="ml-tag ml-tag--<%= toneOf(a.topic_id, a.topic_name) %>"><%= a.subtopic_name || a.topic_name %></span>
+                <span class="pop-item__title"><%= a.title %></span>
+              </span>
+            </a>
+            <% }) %>
+          </div>
+          <% } %>
+        </div>
+      </section>
+      <% } %>
+
+      <% if (!filtered && newest.length) { %>
+      <section class="block">
+        <div class="block-head"><h2><%= s.new_title %></h2></div>
+        <div class="tiles">
+          <% newest.forEach(a => { %><%- include('_card', { a, variant: 'tile' }) %><% }) %>
+        </div>
+      </section>
+      <% } %>
+
+      <section class="block" id="all-articles">
+        <div class="block-head block-head-wrap">
+          <h2 class="visually-hidden"><%= s.all_title %></h2>
+          <div class="ml-tabs" role="tablist">
+            <a role="tab" class="ml-tab<%= tab === 'all' ? ' is-active' : '' %>" aria-selected="<%= tab === 'all' %>" href="<%= u.blogUrl() + (topic ? '?topic=' + topic.slug : '') %>#all-articles"><%= s.all_title %></a>
+            <a role="tab" class="ml-tab<%= tab === 'recommended' ? ' is-active' : '' %>" aria-selected="<%= tab === 'recommended' %>" href="<%= u.blogUrl() + '?tab=recommended' + (topic ? '&topic=' + topic.slug : '') %>#all-articles">Рекомендуем</a>
+          </div>
+          <form class="topic-filter" method="get" action="<%= u.blogUrl() %>#all-articles">
+            <% if (tab === 'recommended') { %><input type="hidden" name="tab" value="recommended"><% } %>
+            <label class="ml-select">
+              <select name="topic" aria-label="Фильтр по теме" data-autosubmit>
+                <option value="">Все темы</option>
+                <% topics.forEach(t => { %><option value="<%= t.slug %>" <%= topic && topic.id === t.id ? 'selected' : '' %>><%= t.name %></option><% }) %>
+              </select>
+              <%- u.icon('chevronDown', 16) %>
+            </label>
+            <noscript><button class="ml-btn ml-btn--outline ml-btn--sm" type="submit">Показать</button></noscript>
+          </form>
+        </div>
+        <% if (list.length) { %>
+        <div class="card-list">
+          <% list.forEach(a => { %><%- include('_card', { a }) %><% }) %>
+        </div>
+        <%- include('_pager') %>
+        <% } else { %>
+        <div class="empty">В этом разделе пока нет статей.</div>
+        <% } %>
+      </section>
+    </div>
+    <%- include('_sidebar') %>
+  </div>
+</main>
+<%- include('_foot') %>

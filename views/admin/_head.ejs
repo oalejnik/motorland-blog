@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="csrf-token" content="<%= csrf %>">
+  <title><%= title %> — Админ-панель блога</title>
+  <link rel="icon" href="/static/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/admin/admin.css?v=<%= appVersion %>">
+</head>
+<body>
+<div class="admin">
+  <aside class="admin-side">
+    <a class="admin-logo" href="/admin/"><img src="/static/img/logo.webp" alt="Моторлэнд"><span>Блог · админ-панель</span></a>
+    <nav class="admin-nav">
+      <a href="/admin/" class="<%= nav === 'dashboard' ? 'active' : '' %>"><i>◉</i>Обзор</a>
+      <div class="nav-group">Контент</div>
+      <a href="/admin/articles" class="<%= nav === 'articles' && currentPath !== '/admin/articles/import' ? 'active' : '' %>"><i>✎</i>Статьи</a>
+      <a href="/admin/articles/import" class="<%= currentPath === '/admin/articles/import' ? 'active' : '' %>"><i>⇪</i>Загрузить статью</a>
+      <a href="/admin/topics" class="<%= nav === 'topics' ? 'active' : '' %>"><i>▤</i>Темы блога</a>
+      <a href="/admin/subtopics" class="<%= nav === 'subtopics' ? 'active' : '' %>"><i>▸</i>Подтемы</a>
+      <div class="nav-group">Страницы</div>
+      <a href="/admin/home" class="<%= nav === 'home' ? 'active' : '' %>"><i>⌂</i>Главная блога</a>
+      <a href="/admin/pages" class="<%= nav === 'pages' ? 'active' : '' %>"><i>★</i>Популярное / Рекомендуем</a>
+      <div class="nav-group">Прочее</div>
+      <a href="/admin/mail" class="<%= nav === 'mail' ? 'active' : '' %>"><i>@</i>E-mail рассылка</a>
+      <a href="/admin/telegram" class="<%= nav === 'telegram' ? 'active' : '' %>"><i><img src="/static/img/telegram-white.svg" alt="" class="nav-icon-img"></i>Telegram</a>
+      <a href="/admin/feed" class="<%= nav === 'feed' ? 'active' : '' %>"><i>▦</i>Товарный фид</a>
+      <a href="/admin/links" class="<%= nav === 'links' ? 'active' : '' %>"><i>⇄</i>Каталог и страницы</a>
+      <a href="/admin/subscribers" class="<%= nav === 'subscribers' ? 'active' : '' %>"><i>✉</i>Подписчики</a>
+      <a href="/admin/settings" class="<%= nav === 'settings' ? 'active' : '' %>"><i>⚙</i>Настройки</a>
+    </nav>
+    <div class="admin-side-foot">
+      <a href="<%= u.blogUrl() %>" target="_blank">Открыть блог ↗</a>
+      <span class="admin-version">Версия <%= appVersion %></span>
+      <form method="post" action="/admin/logout"><input type="hidden" name="_csrf" value="<%= csrf %>"><button type="submit" class="link">Выйти (<%= user.username %>)</button></form>
+    </div>
+  </aside>
+  <main class="admin-main">
+    <% if (flash) { %><div class="flash" role="status"><%= flash %></div><% } %>
