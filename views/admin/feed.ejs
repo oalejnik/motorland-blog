@@ -14,7 +14,7 @@
 </section>
 <% if (!st.running && st.lastError && st.progress.stage !== 'error') { %><div class="alert">Последняя ошибка: <%= st.lastError %></div><% } %>
 
-<form method="post" action="/admin/feed" class="panel">
+<form method="post" action="<%= adminPath %>/feed" class="panel">
   <input type="hidden" name="_csrf" value="<%= csrf %>">
   <h2>Источник</h2>
   <label class="field"><span>Адрес фида (YML/XML)</span><input name="feed_url" value="<%= s.feed_url %>" placeholder="https://motorland.by/feed.xml"><em class="hint">Ссылка на фид (можно сжатый .gz) или путь к файлу на сервере. Поддерживаются кодировки UTF-8 и windows-1251. Демо-фид для проверки: <code>scripts/sample-feed.xml</code></em></label>
@@ -75,7 +75,7 @@
     document.getElementById('btn-import').disabled = st.running;
   }
   function poll() {
-    fetch('/admin/api/feed/status').then(function (r) { return r.json(); }).then(function (st) {
+    fetch('<%= adminPath %>/api/feed/status').then(function (r) { return r.json(); }).then(function (st) {
       draw(st);
       if (st.running) setTimeout(poll, 1000);
       else if (running) { running = false; if (st.progress.stage === 'done') document.getElementById('st-last').textContent = new Date(st.lastImport).toLocaleString('ru-RU'); }

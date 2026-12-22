@@ -2,7 +2,7 @@
 <% const names = { active: 'Активен', pending: 'Не подтвердил', unsubscribed: 'Отписался' }; const cls = { active: 'published', pending: 'draft', unsubscribed: 'hidden' }; %>
 <div class="page-top">
   <h1>Подписчики <small class="muted"><%= counts.total || 0 %></small></h1>
-  <div class="page-actions"><a class="btn" href="/admin/mail">Настройки рассылки</a><a class="btn" href="/admin/subscribers.csv">Выгрузить CSV</a></div>
+  <div class="page-actions"><a class="btn" href="<%= adminPath %>/mail">Настройки рассылки</a><a class="btn" href="<%= adminPath %>/subscribers.csv">Выгрузить CSV</a></div>
 </div>
 <div class="panel">
   <form class="filters" method="get">
@@ -25,8 +25,8 @@
         <% if (r.status === 'unsubscribed' && r.unsubscribed_at) { %><div class="sub"><%= u.formatDate(r.unsubscribed_at) %></div><% } %></td>
       <td><%= u.formatDate(r.created_at) %> <span class="sub"><%= r.created_at.slice(11, 16) %></span></td>
       <td class="actions nowrap">
-        <% if (r.status === 'pending') { %><form method="post" action="/admin/subscribers/<%= r.id %>/activate" style="display:inline" data-confirm="Подтвердить <%= r.email %> вручную? Делайте это, только если человек дал согласие на рассылку."><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="link" type="submit">Подтвердить</button></form><% } %>
-        <form method="post" action="/admin/subscribers/<%= r.id %>/delete" style="display:inline" data-confirm="Удалить <%= r.email %>?"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="link danger" type="submit">Удалить</button></form></td></tr>
+        <% if (r.status === 'pending') { %><form method="post" action="<%= adminPath %>/subscribers/<%= r.id %>/activate" style="display:inline" data-confirm="Подтвердить <%= r.email %> вручную? Делайте это, только если человек дал согласие на рассылку."><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="link" type="submit">Подтвердить</button></form><% } %>
+        <form method="post" action="<%= adminPath %>/subscribers/<%= r.id %>/delete" style="display:inline" data-confirm="Удалить <%= r.email %>?"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="link danger" type="submit">Удалить</button></form></td></tr>
     <% }) %>
     </tbody>
   </table>

@@ -1,5 +1,6 @@
 'use strict';
 /** Шаблон статьи для загрузки в блог и инструкция для нейросети (DeepSeek) */
+const { absUrl, blogUrl } = require('./util');
 const db = require('./db');
 const settings = require('./settings');
 
@@ -53,7 +54,7 @@ related:
 
 ### Низкий уровень охлаждающей жидкости
 
-Проверяйте уровень на холодном двигателе — между отметками *MIN* и *MAX*. Подробнее — в статье [о подготовке к зиме](${s.main_site_url.replace(/\/$/, '')}/blog/obsluzhivanie-i-remont/sezonnaya-podgotovka/podgotovka-avtomobilya-k-zime/).
+Проверяйте уровень на холодном двигателе — между отметками *MIN* и *MAX*. Подробнее — в статье [о подготовке к зиме](${absUrl(blogUrl())}obsluzhivanie-i-remont/sezonnaya-podgotovka/podgotovka-avtomobilya-k-zime/).
 
 :::image
 url: https://example.com/coolant.jpg

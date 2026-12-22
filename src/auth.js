@@ -25,8 +25,9 @@ function login(username, password) {
   return token;
 }
 
-function cookieOpts() {
-  return { httpOnly: true, sameSite: 'lax', secure: config.secureCookies, maxAge: TTL, path: '/' };
+function cookieOpts()
+{
+  return { httpOnly: true, sameSite: 'lax', secure: config.secureCookies, maxAge: TTL, path: config.adminPath };
 }
 
 function loadSession(req, res, next) {
@@ -38,10 +39,20 @@ function loadSession(req, res, next) {
   next();
 }
 
-function requireAuth(req, res, next) {
-  if (req.user) return next();
-  if (req.xhr || req.path.startsWith('/api/')) return res.status(401).json({ error: 'Требуется вход' });
-  res.redirect('/admin/login?next=' + encodeURIComponent(req.originalUrl));
+function requireAuth(req, res, next)
+{
+  if (req.user)
+  {
+    return next();
+  }
+
+  if (req.xhr ||
+      req.path.startsWith('/api/'))
+  {
+    return res.status(401).json({ error: 'Требуется вход' });
+  }
+
+  res.redirect(`${config.adminPath}/login?next=${encodeURIComponent(req.originalUrl)}`);
 }
 
 function checkCsrf(req, res, next) {

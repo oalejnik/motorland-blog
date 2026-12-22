@@ -15,7 +15,7 @@ function install() {
   const urls = {};
   for (const [key, file] of Object.entries(FILES)) {
     fs.copyFileSync(path.join(__dirname, 'demo-covers', file), path.join(dir, file));
-    urls[key] = `/uploads/demo/${file}`;
+    urls[key] = `${config.uploadsPath}/demo/${file}`;
   }
   return urls;
 }

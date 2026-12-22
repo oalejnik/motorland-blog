@@ -62,8 +62,9 @@ function buildCaption(a) {
 function coverSource(a) {
   const img = a.image || a.og_image || '';
   if (!img || /\.svg($|\?)/i.test(img)) return null; // SVG Telegram не принимает
-  if (img.startsWith('/uploads/')) {
-    const file = path.join(config.uploadsDir, decodeURIComponent(img.slice('/uploads/'.length)));
+  if (img.startsWith(`${config.uploadsPath}/`))
+  {
+    const file = path.join(config.uploadsDir, decodeURIComponent(img.slice(config.uploadsPath.length + 1)));
     if (file.startsWith(config.uploadsDir) && fs.existsSync(file)) return { file };
     return null;
   }
