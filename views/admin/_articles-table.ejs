@@ -6,7 +6,7 @@
   <tbody>
   <% items.forEach(a => { const scheduled = a.status === 'published' && a.published_at > nowStr; %>
     <tr>
-      <td><a class="strong" href="/admin/articles/<%= a.id %>"><%= a.title %></a><div class="sub"><%= a.url %></div></td>
+      <td><a class="strong" href="<%= adminPath %>/articles/<%= a.id %>"><%= a.title %></a><div class="sub"><%= a.url %></div></td>
       <td><%= a.topic_name %><% if (a.subtopic_name) { %><div class="sub">→ <%= a.subtopic_name %></div><% } %></td>
       <td><span class="badge badge-<%= scheduled ? 'scheduled' : a.status %>"><%= scheduled ? 'Запланировано' : statusNames[a.status] %></span></td>
       <td class="nowrap"><%= u.formatDate(a.published_at) %><div class="sub"><%= a.published_at.slice(11) %></div></td>
@@ -16,8 +16,8 @@
         <% if (a.exclude_from_new) { %><span class="tag tag-gray" title="Исключена из блока «Новые статьи»">Не в новых</span><% } %>
       </td>
       <td class="nowrap actions">
-        <a href="/admin/articles/<%= a.id %>">Изменить</a>
-        <a href="/admin/articles/<%= a.id %>/preview" target="_blank">Просмотр</a>
+        <a href="<%= adminPath %>/articles/<%= a.id %>">Изменить</a>
+        <a href="<%= adminPath %>/articles/<%= a.id %>/preview" target="_blank">Просмотр</a>
       </td>
     </tr>
   <% }) %>

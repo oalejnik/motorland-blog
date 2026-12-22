@@ -1,6 +1,6 @@
 <%- include('_head') %>
-<div class="page-top"><h1>Статья с помощью DeepSeek</h1><a class="btn" href="/admin/articles">← К статьям</a></div>
-<% if (!configured) { %><div class="alert">DeepSeek ещё не подключён. Укажите API-ключ в разделе <a href="/admin/settings#ai">«Настройки» → «DeepSeek»</a>.</div><% } %>
+<div class="page-top"><h1>Статья с помощью DeepSeek</h1><a class="btn" href="<%= adminPath %>/articles">← К статьям</a></div>
+<% if (!configured) { %><div class="alert">DeepSeek ещё не подключён. Укажите API-ключ в разделе <a href="<%= adminPath %>/settings#ai">«Настройки» → «DeepSeek»</a>.</div><% } %>
 <form id="ai-form" class="form-cols" autocomplete="off">
   <div>
     <section class="panel">
@@ -63,11 +63,18 @@ window.SUBTOPICS = <%- JSON.stringify(subtopics.map(s => ({ id: s.id, topic_id: 
     btn.disabled = true; st.hidden = false; err.hidden = true;
     var started = Date.now();
     var iv = setInterval(function () { var s = Math.round((Date.now() - started) / 1000); timer.textContent = 'Прошло ' + s + ' с · обычно 30–90 секунд'; }, 1000);
-    fetch('/admin/api/ai/generate', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': window.CSRF }, body: JSON.stringify(data) })
+    fetch('<%= adminPath %>/api/ai/generate', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': window.CSRF }, body: JSON.stringify(data) })
       .then(function (r) { return r.json(); })
       .then(function (d) {
         clearInterval(iv);
-        if (d.ok) { location.href = '/admin/articles/' + d.id; return; }
+
+        if (d.ok)
+        {
+          location.href = `${document.body.dataset.adminPath}/articles/${d.id}`;
+
+          return;
+        }
+
         st.hidden = true; btn.disabled = false; err.hidden = false; err.textContent = d.error || 'Не удалось создать статью';
       })
       .catch(function () { clearInterval(iv); st.hidden = true; btn.disabled = false; err.hidden = false; err.textContent = 'Нет ответа от сервера блога. Попробуйте ещё раз.'; });

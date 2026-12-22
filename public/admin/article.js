@@ -91,7 +91,7 @@ document.addEventListener('DOMContentLoaded', function () {
         return strip(d.text || d.title || '');
       }).filter(Boolean).join('\n');
       if (text.length < 200) throw new Error('Сначала напишите текст статьи — по нему DeepSeek составит SEO-поля.');
-      return fetch('/admin/api/ai/seo', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': window.CSRF }, body: JSON.stringify({ title: form.elements.title.value, text: text }) })
+      return fetch(`${document.body.dataset.adminPath}/api/ai/seo`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': window.CSRF }, body: JSON.stringify({ title: form.elements.title.value, text: text }) })
         .then(function (r) { return r.json(); });
     }).then(function (d) {
       if (!d.ok) throw new Error(d.error);

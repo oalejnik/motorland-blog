@@ -9,7 +9,7 @@
 
   window.uploadImage = function (file) {
     var fd = new FormData(); fd.append('image', file);
-    return fetch('/admin/api/upload', { method: 'POST', body: fd, headers: { 'X-CSRF-Token': window.CSRF } })
+    return fetch(`${document.body.dataset.adminPath}/api/upload`, { method: 'POST', body: fd, headers: { 'X-CSRF-Token': window.CSRF } })
       .then(function (r) { return r.json(); })
       .then(function (d) { if (!d.success) throw new Error(d.error || 'Ошибка загрузки'); return d.file.url; });
   };
@@ -25,12 +25,18 @@
   });
 
   // Префикс URL подтемы при смене темы
-  var tp = document.querySelector('[data-topic-prefix]');
-  if (tp) tp.addEventListener('change', function () {
-    var o = tp.selectedOptions[0], el = document.querySelector('[data-url-prefix]');
-    if (el) el.textContent = (window.BLOG_BASE || '/blog/') + (o && o.dataset.slug ? o.dataset.slug + '/' : '…/');
-  });
-  if (!window.BLOG_BASE) { var bp = document.querySelector('[data-url-prefix]'); if (bp && tp) window.BLOG_BASE = bp.textContent.replace(/[^/]+\/$/, '').replace(/…\/$/, ''); }
+  const topic = document.querySelector('[data-topic-prefix]');
+  const prefix = document.querySelector('[data-url-prefix]');
+
+  if (topic &&
+      prefix)
+  {
+    topic.addEventListener('change', () =>
+    {
+      const slug = topic.selectedOptions[0]?.dataset.slug || '…';
+      prefix.textContent = `${document.body.dataset.blogPath}${slug}/`;
+    });
+  }
 
   // Счётчики символов
   document.querySelectorAll('.counter[data-max]').forEach(function (c) {

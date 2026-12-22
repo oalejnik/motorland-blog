@@ -7,7 +7,7 @@
   const statusNames = { draft: 'черновик', published: '', hidden: 'скрыто' };
   const item = (a, name, sortable) => `<li class="pick-item" data-id="${a.id}"><input type="hidden" name="${name}" value="${a.id}">${sortable ? '<span class="drag" title="Перетащите">⋮⋮</span>' : ''}<span class="pick-title">${u.escapeHtml(a.title)}${a.status !== 'published' ? ` <em class="tag tag-gray">${statusNames[a.status]}</em>` : ''}<small>${u.escapeHtml(a.topic)}</small></span>${sortable ? '<button type="button" class="icon-btn" data-move="-1" title="Выше">↑</button><button type="button" class="icon-btn" data-move="1" title="Ниже">↓</button>' : ''}<button type="button" class="icon-btn danger" data-remove title="Убрать">✕</button></li>`;
 %>
-<form method="post" action="/admin/home" class="form-stack">
+<form method="post" action="<%= adminPath %>/home" class="form-stack">
   <input type="hidden" name="_csrf" value="<%= csrf %>">
   <div class="page-top">
     <h1>Главная блога <small class="muted"><%= u.blogUrl() %></small></h1>
@@ -77,7 +77,7 @@
       <label class="field"><span>Заголовок</span><input name="subscribe_title" value="<%= s.subscribe_title %>"></label>
       <label class="field"><span>Текст</span><input name="subscribe_text" value="<%= s.subscribe_text %>"></label>
     </div>
-    <p class="hint">Адреса подписчиков собираются в разделе <a href="/admin/subscribers">«Подписчики»</a>, их можно выгрузить в CSV.</p>
+    <p class="hint">Адреса подписчиков собираются в разделе <a href="<%= adminPath %>/subscribers">«Подписчики»</a>, их можно выгрузить в CSV.</p>
   </section>
 
   <section class="panel">
