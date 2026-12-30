@@ -15,7 +15,7 @@
       <h3>Нужна запчасть?</h3>
       <p>Найдите её в каталоге <%= s.site_name %>: оригинальные Б/У запчасти с проверкой и гарантией.</p>
     </div>
-    <img class="ml-promo__img" src="/static/img/promo-part.webp?v=2" alt="" width="168" height="220" loading="lazy">
+    <img class="ml-promo__img" src="<%= staticPath %>/img/promo-part.webp?v=2" alt="" width="168" height="220" loading="lazy">
     <a class="ml-btn ml-btn--primary ml-btn--sm ml-promo__cta" href="<%= s.catalog_url %>"><%= s.catalog_button_text %><%- u.icon('arrowRight', 18) %></a>
   </section>
 
@@ -48,6 +48,6 @@
   </section>
   <% } %>
   <% if (s.tg_button_show === '1') { %>
-  <a class="ml-btn ml-btn--md btn-tg" href="<%= s.tg_channel_url || 'https://t.me/' %>" target="_blank" rel="noopener"><img src="/static/img/telegram.png?v=2" alt="" width="24" height="24"><span><%= s.tg_button_text || 'Telegram канал' %></span></a>
+  <a class="ml-btn ml-btn--md btn-tg" href="<%= s.tg_channel_url || 'https://t.me/' %>" target="_blank" rel="noopener"><img src="<%= staticPath %>/img/telegram.png?v=2" alt="" width="24" height="24"><span><%= s.tg_button_text || 'Telegram канал' %></span></a>
   <% } %>
 </aside>

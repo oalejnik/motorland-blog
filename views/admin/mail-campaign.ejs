@@ -2,9 +2,9 @@
 <% const names = { sending: 'Отправляется', paused: 'На паузе', done: 'Завершена', cancelled: 'Отменена' }; const kinds = { digest: 'Дайджест', article: 'Письмо о статье' }; %>
 <div class="page-top">
   <h1><%= c.subject %></h1>
-  <div class="page-actions"><a class="btn" href="/admin/mail#campaigns">← К рассылкам</a></div>
+  <div class="page-actions"><a class="btn" href="<%= adminPath %>/mail#campaigns">← К рассылкам</a></div>
 </div>
-<p class="muted" style="margin:-6px 0 16px"><%= kinds[c.kind] || c.kind %> · создана <%= u.formatDate(c.created_at) %> в <%= c.created_at.slice(11, 16) %> · <%= names[c.status] || c.status %><% if (article) { %> · статья <a href="/admin/articles/<%= article.id %>"><%= article.title %></a><% } %></p>
+<p class="muted" style="margin:-6px 0 16px"><%= kinds[c.kind] || c.kind %> · создана <%= u.formatDate(c.created_at) %> в <%= c.created_at.slice(11, 16) %> · <%= names[c.status] || c.status %><% if (article) { %> · статья <a href="<%= adminPath %>/articles/<%= article.id %>"><%= article.title %></a><% } %></p>
 
 <div class="stats mail-stats">
   <div class="stat"><b><%= stats.sent %></b><span>доставлено из <%= c.total %><%= c.failed ? ', ошибок ' + c.failed : '' %></span></div>

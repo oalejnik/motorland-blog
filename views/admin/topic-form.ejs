@@ -1,10 +1,10 @@
 <%- include('_head') %>
-<form method="post" action="/admin/topics/<%= item.id || 'new' %>" class="form-stack" data-slug-form>
+<form method="post" action="<%= adminPath %>/topics/<%= item.id || 'new' %>" class="form-stack" data-slug-form>
   <input type="hidden" name="_csrf" value="<%= csrf %>">
   <div class="page-top">
     <h1><%= item.id ? item.name : 'Новая тема' %></h1>
     <div class="page-actions">
-      <a class="btn" href="/admin/topics">← К списку</a>
+      <a class="btn" href="<%= adminPath %>/topics">← К списку</a>
       <% if (item.id) { %><a class="btn" href="<%= u.blogUrl(item.slug + '/') %>" target="_blank">Открыть ↗</a><% } %>
       <button class="btn btn-primary" type="submit">Сохранить</button>
     </div>
@@ -37,9 +37,9 @@
       </section>
       <% if (item.id) { %>
       <section class="panel">
-        <div class="panel-head"><h2>Подтемы</h2><a href="/admin/subtopics/new?topic=<%= item.id %>">+ Добавить</a></div>
+        <div class="panel-head"><h2>Подтемы</h2><a href="<%= adminPath %>/subtopics/new?topic=<%= item.id %>">+ Добавить</a></div>
         <% if (subtopics && subtopics.length) { %>
-        <ul class="plain-list"><% subtopics.forEach(s => { %><li><a href="/admin/subtopics/<%= s.id %>"><%= s.name %></a> <span class="sub"><%= s.article_count %> ст.</span></li><% }) %></ul>
+        <ul class="plain-list"><% subtopics.forEach(s => { %><li><a href="<%= adminPath %>/subtopics/<%= s.id %>"><%= s.name %></a> <span class="sub"><%= s.article_count %> ст.</span></li><% }) %></ul>
         <% } else { %><p class="hint">Подтем пока нет.</p><% } %>
       </section>
       <% } %>
@@ -47,7 +47,7 @@
   </div>
 </form>
 <% if (item.id) { %>
-<form method="post" action="/admin/topics/<%= item.id %>/delete" class="danger-zone" data-confirm="Удалить тему «<%= item.name %>»?">
+<form method="post" action="<%= adminPath %>/topics/<%= item.id %>/delete" class="danger-zone" data-confirm="Удалить тему «<%= item.name %>»?">
   <input type="hidden" name="_csrf" value="<%= csrf %>">
   <button class="btn btn-danger" type="submit">Удалить тему</button>
   <span class="hint">Удалить можно только тему без статей и подтем.</span>

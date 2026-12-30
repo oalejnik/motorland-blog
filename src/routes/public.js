@@ -40,7 +40,11 @@ function withQuery(base, params) {
 }
 
 // Корень сайта → главная блога
-if (B) router.get('/', (req, res) => res.redirect(301, blogUrl()));
+if (B &&
+    !config.servicePath)
+{
+  router.get('/', (req, res) => res.redirect(301, blogUrl()));
+}
 
 // Цвет метки рубрики для карточек: toneOf(topic_id, topic_name)
 router.use((req, res, next) => {
@@ -188,7 +192,7 @@ router.post(blogUrl('unsubscribe/'), (req, res) => {
 });
 
 // ---------- Sitemap / robots ----------
-router.get('/sitemap.xml', (req, res) => {
+router.get(`${config.servicePath}/sitemap.xml`, (req, res) => {
   const now = nowLocal();
   const urls = [{ loc: blogUrl() }, { loc: blogUrl('popular/') }, { loc: blogUrl('recommended/') }];
   for (const t of m.listTopics({ visibleOnly: true })) urls.push({ loc: topicUrl(t) });
@@ -201,9 +205,13 @@ router.get('/sitemap.xml', (req, res) => {
     urls.map((u) => `  <url><loc>${absUrl(u.loc)}</loc>${u.lastmod ? `<lastmod>${u.lastmod}</lastmod>` : ''}</url>`).join('\n') + '\n</urlset>\n');
 });
 
-router.get('/robots.txt', (req, res) => {
-  res.type('text/plain').send(`User-agent: *\nDisallow: /admin/\nDisallow: ${blogUrl('search/')}\nAllow: /\n\nSitemap: ${config.siteUrl}/sitemap.xml\n`);
-});
+if (!config.servicePath)
+{
+  router.get('/robots.txt', (req, res) =>
+  {
+    res.type('text/plain').send(`User-agent: *\nDisallow: /admin/\nDisallow: ${blogUrl('search/')}\nAllow: /\n\nSitemap: ${config.siteUrl}/sitemap.xml\n`);
+  });
+}
 
 // ---------- Статья ----------
 function renderArticle(res, article, { preview = false } = {}) {

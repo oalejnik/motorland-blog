@@ -15,49 +15,93 @@ const ai = require('../ai');
 const { slugify, normalizeDateTime, nowLocal, blogUrl, articleUrl, topicUrl, subtopicUrl, formatDate } = require('../util');
 
 const router = express.Router();
-const RESERVED = ['popular', 'recommended', 'search', 'subscribe', 'unsubscribe', 'admin', 'static', 'uploads', 'page', 'sitemap-xml'];
+const { adminPath } = config;
+const reserved = ['popular', 'recommended', 'search', 'subscribe', 'unsubscribe', 'admin', 'static', 'uploads', 'page', 'sitemap-xml'];
+
+if (config.servicePath)
+{
+  reserved.push('m');
+}
 
 router.use(auth.loadSession);
 router.use((req, res, next) => {
   res.locals.user = req.user;
   res.locals.csrf = req.csrf;
   res.locals.flash = req.cookies.ml_flash ? decodeURIComponent(req.cookies.ml_flash) : null;
-  if (req.cookies.ml_flash) res.clearCookie('ml_flash', { path: '/admin' });
+
+  if (req.cookies.ml_flash)
+  {
+    res.clearCookie('ml_flash', { path: adminPath });
+  }
+
   res.locals.nav = req.path.split('/')[1] || 'dashboard';
-  res.locals.currentPath = req.baseUrl + req.path;
+  res.locals.currentPath = `${req.baseUrl}${req.path}`;
   res.locals.appVersion = require('../../package.json').version;
   res.set('X-Robots-Tag', 'noindex, nofollow');
   res.set('Cache-Control', 'no-store');
   next();
 });
 
-function flash(res, msg) { res.cookie('ml_flash', encodeURIComponent(msg), { path: '/admin', httpOnly: true, sameSite: 'lax' }); }
+function flash(res, msg)
+{
+  res.cookie('ml_flash', encodeURIComponent(msg), {
+    path: adminPath, httpOnly: true, sameSite: 'lax', secure: config.secureCookies
+  });
+}
+
 const int = (v, d = 0) => { const n = parseInt(v, 10); return Number.isFinite(n) ? n : d; };
 const bool = (v) => (v === '1' || v === 'on' || v === true ? 1 : 0);
 const str = (v, max = 5000) => String(v ?? '').trim().slice(0, max);
 const arr = (v) => (v === undefined ? [] : Array.isArray(v) ? v : [v]);
 
 // ---------- Вход ----------
-router.get('/login', (req, res) => {
-  if (req.user) return res.redirect('/admin/');
-  res.render('admin/login', { error: null, next: req.query.next || '/admin/' });
+router.get('/login', (req, res) =>
+{
+  if (req.user)
+  {
+    return res.redirect(`${adminPath}/`);
+  }
+
+  res.render('admin/login', { error: null, next: req.query.next || `${adminPath}/` });
 });
 
 const loginAttempts = new Map();
-router.post('/login', (req, res) => {
+router.post('/login', (req, res) =>
+{
   const ip = req.ip;
   const a = loginAttempts.get(ip) || { n: 0, t: Date.now() };
-  if (Date.now() - a.t > 15 * 60 * 1000) { a.n = 0; a.t = Date.now(); }
-  if (a.n >= 10) return res.status(429).render('admin/login', { error: 'Слишком много попыток. Попробуйте через 15 минут.', next: '/admin/' });
+
+  if (Date.now() - a.t > 15 * 60 * 1000)
+  {
+    a.n = 0;
+    a.t = Date.now();
+  }
+
+  if (a.n >= 10)
+  {
+    return res.status(429).render('admin/login', { error: 'Слишком много попыток. Попробуйте через 15 минут.', next: `${adminPath}/` });
+  }
+
   const token = auth.login(req.body.username, req.body.password);
-  if (!token) {
-    a.n++; loginAttempts.set(ip, a);
-    return res.status(401).render('admin/login', { error: 'Неверный логин или пароль', next: req.body.next || '/admin/' });
+
+  if (!token)
+  {
+    a.n++;
+    loginAttempts.set(ip, a);
+
+    return res.status(401).render('admin/login', { error: 'Неверный логин или пароль', next: req.body.next || `${adminPath}/` });
   }
   loginAttempts.delete(ip);
   res.cookie(auth.COOKIE, token, auth.cookieOpts());
-  const next = String(req.body.next || '/admin/');
-  res.redirect(next.startsWith('/admin') ? next : '/admin/');
+  const next = String(req.body.next || '');
+  const target = next.startsWith(`${adminPath}/`) ? new URL(next, config.siteUrl) : null;
+
+  if (target?.pathname.startsWith(`${adminPath}/`))
+  {
+    return res.redirect(`${target.pathname}${target.search}`);
+  }
+
+  res.redirect(`${adminPath}/`);
 });
 
 router.use(auth.requireAuth);
@@ -88,7 +132,7 @@ router.post('/api/upload', (req, res) => {
     if (err) return res.status(400).json({ success: 0, error: err.code === 'LIMIT_FILE_SIZE' ? 'Файл больше 10 МБ' : err.message });
     if (!req.file) return res.status(400).json({ success: 0, error: 'Поддерживаются JPG, PNG, WebP, GIF, AVIF' });
     const rel = path.relative(config.uploadsDir, req.file.path).split(path.sep).join('/');
-    res.json({ success: 1, file: { url: '/uploads/' + rel } });
+    res.json({ success: 1, file: { url: `${config.uploadsPath}/${rel}` } });
   });
 });
 
@@ -98,7 +142,11 @@ const memUpload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 
 router.post('/articles/import', (req, res) => {
   memUpload.single('file')(req, res, async (err) => {
     if (!req.body || req.body._csrf !== req.csrf) return res.status(403).send('Сессия устарела. Обновите страницу и повторите действие.');
-    const back = (msg) => { flash(res, msg); res.redirect('/admin/articles/import'); };
+    const back = (msg) =>
+    {
+      flash(res, msg);
+      res.redirect(`${adminPath}/articles/import`);
+    };
     if (err) return back(err.code === 'LIMIT_FILE_SIZE' ? 'Файл больше 25 МБ' : 'Ошибка загрузки: ' + err.message);
     let buffer = req.file && req.file.buffer;
     let name = req.file && req.file.originalname;
@@ -127,7 +175,7 @@ router.post('/articles/import', (req, res) => {
       let msg = `Статья загружена${item.status === 'draft' ? ' черновиком' : ''}: блоков — ${item.stats.blocks}, вопросов FAQ — ${item.faqs.length}, изображений — ${item.stats.images}.`;
       if (item.warnings.length) msg += ' Обратите внимание: ' + item.warnings.slice(0, 5).join('; ') + '.';
       flash(res, msg);
-      res.redirect('/admin/articles/' + id);
+      res.redirect(`${adminPath}/articles/${id}`);
     } catch (e) {
       console.error('[import]', e.message);
       back('Статья не загружена: ' + e.message);
@@ -139,8 +187,8 @@ router.use(auth.checkCsrf);
 
 router.post('/logout', (req, res) => {
   auth.logout(req.sessionToken);
-  res.clearCookie(auth.COOKIE, { path: '/' });
-  res.redirect('/admin/login');
+  res.clearCookie(auth.COOKIE, { path: adminPath });
+  res.redirect(`${adminPath}/login`);
 });
 
 // Поиск ссылок для редактора (статьи, темы, подтемы, каталог, страницы)
@@ -178,14 +226,14 @@ router.post('/feed', (req, res) => {
   });
   if (req.body._import) {
     feed.importFeed().catch(() => {});
-    return res.redirect('/admin/feed');
+    return res.redirect(`${adminPath}/feed`);
   }
   flash(res, 'Настройки фида сохранены');
-  res.redirect('/admin/feed');
+  res.redirect(`${adminPath}/feed`);
 });
 router.post('/feed/import', (req, res) => {
   feed.importFeed().catch(() => {});
-  res.redirect('/admin/feed');
+  res.redirect(`${adminPath}/feed`);
 });
 router.get('/api/feed/status', (req, res) => res.json(feed.status()));
 
@@ -216,17 +264,24 @@ router.post('/mail', async (req, res) => {
       catch (e) { flash(res, 'Настройки сохранены, но письмо не отправлено: ' + e.message); }
     }
   } else flash(res, 'Настройки рассылки сохранены');
-  res.redirect('/admin/mail');
+  res.redirect(`${adminPath}/mail`);
 });
 router.post('/mail/digest', (req, res) => {
-  if (!mailer.isConfigured()) { flash(res, 'Сначала настройте SMTP'); return res.redirect('/admin/mail'); }
+
+  if (!mailer.isConfigured())
+  {
+    flash(res, 'Сначала настройте SMTP');
+
+    return res.redirect(`${adminPath}/mail`);
+  }
+
   const r = mailer.sendDigestNow();
   flash(res, r.skipped ? 'Новых статей с прошлого дайджеста нет — письмо не создано' : `Дайджест (${r.articles} стат.) поставлен в рассылку: ${r.total} получателей`);
-  res.redirect('/admin/mail');
+  res.redirect(`${adminPath}/mail`);
 });
 router.post('/mail/campaigns/:id/:action', (req, res) => {
   if (['pause', 'resume', 'cancel'].includes(req.params.action)) mailer.setCampaignStatus(int(req.params.id), req.params.action);
-  res.redirect('/admin/mail#campaigns');
+  res.redirect(`${adminPath}/mail#campaigns`);
 });
 router.get('/api/mail/status', (req, res) => res.json(mailer.status()));
 router.get('/mail/campaigns/:id', (req, res, next) => {
@@ -264,7 +319,7 @@ router.post('/telegram', async (req, res) => {
     try { await telegram.sendTest(); flash(res, 'Настройки сохранены. Проверочное сообщение отправлено в канал.'); }
     catch (e) { flash(res, 'Настройки сохранены, но сообщение не отправлено. ' + e.message); }
   } else flash(res, 'Настройки Telegram сохранены');
-  res.redirect('/admin/telegram');
+  res.redirect(`${adminPath}/telegram`);
 });
 
 // ---------- Дашборд ----------
@@ -312,7 +367,7 @@ router.post('/home', (req, res) => {
   });
   tx();
   flash(res, 'Настройки главной сохранены');
-  res.redirect('/admin/home');
+  res.redirect(`${adminPath}/home`);
 });
 
 // ---------- Страницы «Популярное» и «Рекомендуем» ----------
@@ -322,7 +377,7 @@ router.post('/pages', (req, res) => {
   for (const p of ['popular_page_', 'recommended_page_']) for (const k of ['h1', 'description', 'meta_title', 'meta_description']) vals[p + k] = str(req.body[p + k]);
   settings.setMany(vals);
   flash(res, 'Страницы сохранены');
-  res.redirect('/admin/pages');
+  res.redirect(`${adminPath}/pages`);
 });
 
 // ---------- Темы ----------
@@ -350,9 +405,20 @@ function saveTopic(req, res) {
   };
   const errors = {};
   if (!item.name) errors.name = 'Укажите название темы';
-  if (!item.slug) errors.slug = 'Укажите URL';
-  else if (RESERVED.includes(item.slug)) errors.slug = 'Этот адрес зарезервирован системой';
-  else if (db.prepare('SELECT id FROM topics WHERE slug = ? AND id IS NOT ?').get(item.slug, id)) errors.slug = 'Тема с таким URL уже есть';
+
+  if (!item.slug)
+  {
+    errors.slug = 'Укажите URL';
+  }
+  else if (reserved.includes(item.slug))
+  {
+    errors.slug = 'Этот адрес зарезервирован системой';
+  }
+  else if (db.prepare('SELECT id FROM topics WHERE slug = ? AND id IS NOT ?').get(item.slug, id))
+  {
+    errors.slug = 'Тема с таким URL уже есть';
+  }
+
   if (Object.keys(errors).length) return res.status(422).render('admin/topic-form', { title: id ? 'Тема' : 'Новая тема', item, errors, subtopics: id ? m.listSubtopics({ topicId: id }) : [] });
   if (!item.h1) item.h1 = item.name;
   if (id) {
@@ -365,17 +431,25 @@ function saveTopic(req, res) {
     item.id = r.lastInsertRowid;
   }
   flash(res, 'Тема сохранена');
-  res.redirect(b._after === 'list' ? '/admin/topics' : '/admin/topics/' + item.id);
+  res.redirect(b._after === 'list' ? `${adminPath}/topics` : `${adminPath}/topics/${item.id}`);
 }
 router.post('/topics/new', saveTopic);
 router.post('/topics/:id', saveTopic);
 router.post('/topics/:id/delete', (req, res) => {
   const id = int(req.params.id);
   const c = db.prepare('SELECT (SELECT COUNT(*) FROM articles WHERE topic_id = ?) AS a, (SELECT COUNT(*) FROM subtopics WHERE topic_id = ?) AS s').get(id, id);
-  if (c.a || c.s) { flash(res, `Нельзя удалить тему: в ней ${c.a} стат. и ${c.s} подтем. Перенесите или удалите их, либо просто скройте тему.`); return res.redirect('/admin/topics/' + id); }
+
+  if (c.a ||
+      c.s)
+  {
+    flash(res, `Нельзя удалить тему: в ней ${c.a} стат. и ${c.s} подтем. Перенесите или удалите их, либо просто скройте тему.`);
+
+    return res.redirect(`${adminPath}/topics/${id}`);
+  }
+
   db.prepare('DELETE FROM topics WHERE id = ?').run(id);
   flash(res, 'Тема удалена');
-  res.redirect('/admin/topics');
+  res.redirect(`${adminPath}/topics`);
 });
 router.post('/topics-order', (req, res) => {
   arr(req.body.ids).forEach((id, i) => db.prepare('UPDATE topics SET sort_order = ? WHERE id = ?').run((i + 1) * 10, int(id)));
@@ -433,17 +507,24 @@ function saveSub(req, res) {
       VALUES (@topic_id, @name, @h1, @slug, @meta_title, @meta_description, @description, @sort_order, @is_visible)`).run(item).lastInsertRowid;
   }
   flash(res, 'Подтема сохранена');
-  res.redirect('/admin/subtopics/' + item.id);
+  res.redirect(`${adminPath}/subtopics/${item.id}`);
 }
 router.post('/subtopics/new', saveSub);
 router.post('/subtopics/:id', saveSub);
 router.post('/subtopics/:id/delete', (req, res) => {
   const id = int(req.params.id);
   const n = db.prepare('SELECT COUNT(*) AS n FROM articles WHERE subtopic_id = ?').get(id).n;
-  if (n) { flash(res, `Нельзя удалить подтему: к ней привязано статей — ${n}. Перенесите их или скройте подтему.`); return res.redirect('/admin/subtopics/' + id); }
+
+  if (n)
+  {
+    flash(res, `Нельзя удалить подтему: к ней привязано статей — ${n}. Перенесите их или скройте подтему.`);
+
+    return res.redirect(`${adminPath}/subtopics/${id}`);
+  }
+
   db.prepare('DELETE FROM subtopics WHERE id = ?').run(id);
   flash(res, 'Подтема удалена');
-  res.redirect('/admin/subtopics');
+  res.redirect(`${adminPath}/subtopics`);
 });
 
 // ---------- Статьи ----------
@@ -623,8 +704,13 @@ async function saveArticle(req, res) {
     if (r) msg += `. Письмо подписчикам поставлено в рассылку (${r.total} получателей)`;
   }
   flash(res, msg);
-  if (b._after === 'preview') return res.redirect(`/admin/articles/${item.id}/preview`);
-  res.redirect('/admin/articles/' + item.id);
+
+  if (b._after === 'preview')
+  {
+    return res.redirect(`${adminPath}/articles/${item.id}/preview`);
+  }
+
+  res.redirect(`${adminPath}/articles/${item.id}`);
 }
 router.post('/articles/new', saveArticle);
 router.post('/articles/:id', saveArticle);
@@ -634,7 +720,12 @@ router.post('/articles/:id', saveArticle);
 router.post('/articles/:id/telegram', async (req, res) => {
   const id = int(req.params.id);
   const a = m.getArticle(id);
-  if (!a) return res.redirect('/admin/articles');
+
+  if (!a)
+  {
+    return res.redirect(`${adminPath}/articles`);
+  }
+
   const again = req.body.again === '1';
   if (!telegram.isConfigured()) flash(res, 'Сначала укажите бота и канал в разделе «Telegram»');
   else if (a.tg_sent_at && !again) flash(res, `Статья уже отправлена в Telegram ${formatDate(a.tg_sent_at)} в ${a.tg_sent_at.slice(11, 16)}. Повторно — кнопкой «Отправить повторно».`);
@@ -647,18 +738,23 @@ router.post('/articles/:id/telegram', async (req, res) => {
       flash(res, r && r.ok ? 'Статья отправлена в Telegram' : 'Не отправлено: ' + ((r && r.error) || 'неизвестная ошибка'));
     }
   }
-  res.redirect('/admin/articles/' + id + '#tg-panel');
+  res.redirect(`${adminPath}/articles/${id}#tg-panel`);
 });
 router.post('/articles/:id/telegram/cancel', (req, res) => {
   const id = int(req.params.id);
   db.prepare("UPDATE articles SET send_to_telegram = 0, tg_error = '', tg_attempts = 0 WHERE id = ? AND tg_sent_at = ''").run(id);
   flash(res, 'Отправка в Telegram отменена');
-  res.redirect('/admin/articles/' + id + '#tg-panel');
+  res.redirect(`${adminPath}/articles/${id}#tg-panel`);
 });
 router.post('/articles/:id/email', (req, res) => {
   const id = int(req.params.id);
   const a = m.getArticle(id);
-  if (!a) return res.redirect('/admin/articles');
+
+  if (!a)
+  {
+    return res.redirect(`${adminPath}/articles`);
+  }
+
   const again = req.body.again === '1';
   const active = db.prepare("SELECT id FROM campaigns WHERE article_id = ? AND kind = 'article' AND status IN ('sending','paused')").get(id);
   if (!mailer.isConfigured()) flash(res, 'Сначала настройте почту в разделе «E-mail рассылка»');
@@ -669,18 +765,18 @@ router.post('/articles/:id/email', (req, res) => {
     if (!m.isPublished(a)) flash(res, 'Письмо уйдёт подписчикам автоматически в момент публикации статьи');
     else { const r = mailer.processArticleEmails({ onlyId: id })[0]; flash(res, `Письмо поставлено в рассылку: ${r ? r.total : 0} получателей`); }
   }
-  res.redirect('/admin/articles/' + id + '#email-panel');
+  res.redirect(`${adminPath}/articles/${id}#email-panel`);
 });
 router.post('/articles/:id/email/cancel', (req, res) => {
   const id = int(req.params.id);
   db.prepare("UPDATE articles SET send_to_email = 0 WHERE id = ? AND email_sent_at = ''").run(id);
   flash(res, 'Рассылка письма отменена');
-  res.redirect('/admin/articles/' + id + '#email-panel');
+  res.redirect(`${adminPath}/articles/${id}#email-panel`);
 });
 router.post('/articles/:id/delete', (req, res) => {
   db.prepare('DELETE FROM articles WHERE id = ?').run(int(req.params.id));
   flash(res, 'Статья удалена');
-  res.redirect('/admin/articles');
+  res.redirect(`${adminPath}/articles`);
 });
 
 router.post('/articles/:id/duplicate', (req, res, next) => {
@@ -694,7 +790,7 @@ router.post('/articles/:id/duplicate', (req, res, next) => {
   const newId = db.prepare(`INSERT INTO articles(${cols.join(',')}) VALUES (${cols.map((c) => '@' + c).join(',')})`).run(copy).lastInsertRowid;
   db.prepare('INSERT INTO faqs(article_id, question, answer, sort_order) SELECT ?, question, answer, sort_order FROM faqs WHERE article_id = ?').run(newId, a.id);
   flash(res, 'Создана копия статьи (черновик)');
-  res.redirect('/admin/articles/' + newId);
+  res.redirect(`${adminPath}/articles/${newId}`);
 });
 
 // Предпросмотр (доступен только авторизованным, в т.ч. для черновиков)
@@ -722,7 +818,7 @@ router.post('/links', (req, res) => {
   });
   tx();
   flash(res, 'Список ссылок сохранён');
-  res.redirect('/admin/links');
+  res.redirect(`${adminPath}/links`);
 });
 
 // ---------- Подписчики ----------
@@ -739,7 +835,7 @@ router.get('/subscribers', (req, res) => {
 router.post('/subscribers/:id/activate', (req, res) => {
   db.prepare("UPDATE subscribers SET status = 'active', confirmed_at = datetime('now','localtime') WHERE id = ?").run(int(req.params.id));
   flash(res, 'Подписчик подтверждён вручную');
-  res.redirect('/admin/subscribers');
+  res.redirect(`${adminPath}/subscribers`);
 });
 router.get('/subscribers.csv', (req, res) => {
   const rows = db.prepare('SELECT email, status, created_at, confirmed_at, unsubscribed_at FROM subscribers ORDER BY id').all();
@@ -750,7 +846,7 @@ router.get('/subscribers.csv', (req, res) => {
 router.post('/subscribers/:id/delete', (req, res) => {
   db.prepare('DELETE FROM subscribers WHERE id = ?').run(int(req.params.id));
   flash(res, 'Подписчик удалён');
-  res.redirect('/admin/subscribers');
+  res.redirect(`${adminPath}/subscribers`);
 });
 
 // ---------- Настройки ----------
@@ -761,7 +857,7 @@ router.post('/settings', (req, res) => {
   vals.topbar_links = str(req.body.topbar_links, 3000);
   settings.setMany(vals);
   flash(res, 'Настройки сохранены');
-  res.redirect('/admin/settings');
+  res.redirect(`${adminPath}/settings`);
 });
 router.post('/settings/ai', async (req, res) => {
   const b = req.body;
@@ -773,7 +869,7 @@ router.post('/settings/ai', async (req, res) => {
     try { const t = await ai.testConnection(); flash(res, `DeepSeek подключён. Ответ модели: «${t}»`); }
     catch (e) { flash(res, 'Настройки сохранены, но проверка не прошла: ' + e.message); }
   } else flash(res, 'Настройки DeepSeek сохранены');
-  res.redirect('/admin/settings#ai');
+  res.redirect(`${adminPath}/settings#ai`);
 });
 router.post('/settings/password', (req, res) => {
   if (req.body.new_password !== req.body.new_password2) {
@@ -782,7 +878,7 @@ router.post('/settings/password', (req, res) => {
   const err = auth.changePassword(req.user.id, req.body.current_password, req.body.new_password);
   if (err) return res.status(422).render('admin/settings', { title: 'Настройки', error: err, users: db.prepare('SELECT id, username, created_at FROM users').all() });
   flash(res, 'Пароль изменён');
-  res.redirect('/admin/settings');
+  res.redirect(`${adminPath}/settings`);
 });
 router.post('/settings/users', (req, res) => {
   const username = str(req.body.username, 60);
@@ -794,14 +890,21 @@ router.post('/settings/users', (req, res) => {
     db.prepare('INSERT INTO users(username, password_hash) VALUES (?, ?)').run(username, require('bcryptjs').hashSync(password, 10));
     flash(res, `Пользователь «${username}» добавлен`);
   } catch { flash(res, 'Такой логин уже существует'); }
-  res.redirect('/admin/settings');
+  res.redirect(`${adminPath}/settings`);
 });
 router.post('/settings/users/:id/delete', (req, res) => {
   const id = int(req.params.id);
-  if (id === req.user.id) { flash(res, 'Нельзя удалить самого себя'); return res.redirect('/admin/settings'); }
+
+  if (id === req.user.id)
+  {
+    flash(res, 'Нельзя удалить самого себя');
+
+    return res.redirect(`${adminPath}/settings`);
+  }
+
   db.prepare('DELETE FROM users WHERE id = ?').run(id);
   flash(res, 'Пользователь удалён');
-  res.redirect('/admin/settings');
+  res.redirect(`${adminPath}/settings`);
 });
 
 router.use((req, res) => res.status(404).render('admin/404', { title: 'Не найдено' }));

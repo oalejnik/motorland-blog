@@ -215,7 +215,7 @@
     clearTimeout(this['_s' + field]);
     var self = this, sq = this['_sq' + field] = (this['_sq' + field] || 0) + 1;
     this['_s' + field] = setTimeout(function () {
-      fetch('/admin/api/products/suggest?' + qs).then(function (r) { return r.json(); }).then(function (items) {
+      fetch(`${document.body.dataset.adminPath}/api/products/suggest?${qs}`).then(function (r) { return r.json(); }).then(function (items) {
         if (sq !== self['_sq' + field]) return;
         list.innerHTML = '';
         items.forEach(function (it) { var o = document.createElement('option'); o.value = it.value; o.label = it.n + ' шт.'; list.appendChild(o); });
@@ -227,12 +227,19 @@
     var self = this, head = this.wrap.querySelector('.ed-pp-head'), box = this.wrap.querySelector('.ed-pp-items');
     head.textContent = 'Подбираю товары…';
     var seq = this._seq = (this._seq || 0) + 1;
-    fetch('/admin/api/products/preview', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': window.CSRF }, body: JSON.stringify(this.save()) })
+    fetch(`${document.body.dataset.adminPath}/api/products/preview`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': window.CSRF }, body: JSON.stringify(this.save()) })
       .then(function (r) { return r.json(); })
       .then(function (res) {
         if (seq !== self._seq) return; // пришёл ответ на устаревший запрос
         box.innerHTML = '';
-        if (res.feedEmpty) { head.innerHTML = 'Товарный фид ещё не загружен. Укажите его адрес в разделе <a href="/admin/feed" target="_blank">«Товарный фид»</a>.'; return; }
+
+        if (res.feedEmpty)
+        {
+          head.innerHTML = `Товарный фид ещё не загружен. Укажите его адрес в разделе <a href="${document.body.dataset.adminPath}/feed" target="_blank">«Товарный фид»</a>.`;
+
+          return;
+        }
+
         var d = self.data;
         var empty = d.mode === 'skus' ? !String(d.skus || '').trim() : !(d.vendor || d.model || d.part);
         if (empty) { head.textContent = d.mode === 'skus' ? 'Укажите артикулы' : 'Укажите марку, модель или запчасть'; return; }
@@ -295,7 +302,7 @@
   function closeModal() { document.getElementById('link-modal').hidden = true; modalCb = null; }
   function choose(url) { var cb = modalCb; closeModal(); if (cb && url) cb(url); }
   function search(q) {
-    fetch('/admin/api/link-search?q=' + encodeURIComponent(q)).then(function (r) { return r.json(); }).then(function (items) {
+    fetch(`${document.body.dataset.adminPath}/api/link-search?q=${encodeURIComponent(q)}`).then(function (r) { return r.json(); }).then(function (items) {
       var box = document.getElementById('link-results');
       box.innerHTML = items.length ? '' : '<div class="sub">Ничего не найдено</div>';
       items.slice(0, 40).forEach(function (it) {

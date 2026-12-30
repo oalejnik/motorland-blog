@@ -1,5 +1,5 @@
 <%- include('_head') %>
-<form method="post" action="/admin/telegram" class="form-stack">
+<form method="post" action="<%= adminPath %>/telegram" class="form-stack">
   <input type="hidden" name="_csrf" value="<%= csrf %>">
   <div class="page-top"><h1>Telegram</h1><button class="btn btn-primary" type="submit">Сохранить</button></div>
 
@@ -33,7 +33,7 @@
         <div class="field"><span>Так выглядит пост</span></div>
         <div class="tg-preview"><div class="tg-bubble">
           <div class="tg-img">Обложка статьи</div>
-          <div class="tg-text"><b>Почему перегревается двигатель: причины и что делать | Блог Моторлэнд</b><br><br>Стрелка температуры ушла в красную зону — разбираемся, какие неисправности системы охлаждения к этому приводят…<br><br><%= s.tg_read_text %>: <a href="#">https://blog.motorland.by/blog/dvigatel-i-sistemy/ohlazhdenie/pochemu-peregrevaetsya-dvigatel/</a></div>
+          <div class="tg-text"><b>Почему перегревается двигатель: причины и что делать | Блог Моторлэнд</b><br><br>Стрелка температуры ушла в красную зону — разбираемся, какие неисправности системы охлаждения к этому приводят…<br><br><%= s.tg_read_text %>: <a href="#"><%= u.absUrl(u.blogUrl()) %>dvigatel-i-sistemy/ohlazhdenie/pochemu-peregrevaetsya-dvigatel/</a></div>
         </div><div class="tg-inline-btn"><%= s.tg_read_text %> →</div></div>
         <p class="hint" style="margin-top:8px">Description — из поля Description статьи (если пусто — из анонса). Если обложки нет или она в формате SVG, пост уйдёт без картинки.</p>
       </div>
@@ -45,7 +45,7 @@
     <% if (!recent.length) { %><div class="empty">Пока нет статей с галочкой «Отправлять в Telegram».</div><% } else { %>
     <table class="table"><thead><tr><th>Статья</th><th>Статус отправки</th></tr></thead><tbody>
     <% recent.forEach(r => { %>
-      <tr><td><a class="strong" href="/admin/articles/<%= r.id %>"><%= r.title %></a></td>
+      <tr><td><a class="strong" href="<%= adminPath %>/articles/<%= r.id %>"><%= r.title %></a></td>
       <td><% if (r.tg_sent_at) { %><span class="badge badge-published">Отправлено <%= u.formatDate(r.tg_sent_at) %> <%= r.tg_sent_at.slice(11,16) %></span>
         <% } else if (r.tg_error) { %><span class="badge" style="background:#fdeeee;color:#8e1f1f">Ошибка<%= r.tg_attempts >= maxAttempts ? ', повторы закончились' : '' %></span><div class="sub"><%= r.tg_error %></div>
         <% } else if (r.status !== 'published') { %><span class="badge badge-draft">Ждёт публикации (<%= { draft: 'черновик', hidden: 'скрыта' }[r.status] %>)</span>

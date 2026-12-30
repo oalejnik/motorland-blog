@@ -18,10 +18,10 @@
   <% if (og.description || m.description) { %><meta property="og:description" content="<%= og.description || m.description %>"><% } %>
   <% if (m.canonical) { %><meta property="og:url" content="<%= m.canonical %>"><% } %>
   <% if (og.image) { %><meta property="og:image" content="<%= og.image %>"><meta name="twitter:card" content="summary_large_image"><% } %>
-  <link rel="icon" href="/static/img/favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="/static/fonts/manrope-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/static/css/tokens.css?v=<%= appVersion %>">
-  <link rel="stylesheet" href="/static/css/blog.css?v=<%= appVersion %>">
+  <link rel="icon" href="<%= staticPath %>/img/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="<%= staticPath %>/fonts/manrope-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="<%= staticPath %>/css/tokens.css?v=<%= appVersion %>">
+  <link rel="stylesheet" href="<%= staticPath %>/css/blog.css?v=<%= appVersion %>">
   <% if (s.cart_script_url) { %><script src="<%= s.cart_script_url %>" defer></script><% } %>
   <% if (typeof crumbs !== 'undefined' && crumbs && crumbs.length) { %>
   <script type="application/ld+json"><%- JSON.stringify({
@@ -32,7 +32,7 @@
 </head>
 <body>
 <% if (typeof preview !== 'undefined' && preview) { %>
-  <div class="preview-bar">Предпросмотр статьи · статус: <b><%= { draft: 'Черновик', published: 'Опубликовано', hidden: 'Скрыто' }[article.status] %></b><% if (article.status === 'published' && article.published_at > u.nowLocal()) { %> · будет опубликована <%= u.formatDate(article.published_at) %> в <%= article.published_at.slice(11) %><% } %> · <a href="/admin/articles/<%= article.id %>">Вернуться к редактированию</a></div>
+  <div class="preview-bar">Предпросмотр статьи · статус: <b><%= { draft: 'Черновик', published: 'Опубликовано', hidden: 'Скрыто' }[article.status] %></b><% if (article.status === 'published' && article.published_at > u.nowLocal()) { %> · будет опубликована <%= u.formatDate(article.published_at) %> в <%= article.published_at.slice(11) %><% } %> · <a href="<%= adminPath %>/articles/<%= article.id %>">Вернуться к редактированию</a></div>
 <% } %>
 <% const topLinks = String(s.topbar_links || '').split(/\r?\n/).map(l => l.split('|').map(x => x.trim())).filter(l => l[0] && l[1]); %>
 <% if (topLinks.length) { %>
@@ -43,7 +43,7 @@
 <header class="site-header">
   <div class="container header-inner">
     <a class="logo" href="<%= s.main_site_url %>" aria-label="<%= s.site_name %> — на главную сайта">
-      <img src="/static/img/logo.webp" alt="<%= s.site_name %>" width="257" height="35">
+      <img src="<%= staticPath %>/img/logo.webp" alt="<%= s.site_name %>" width="257" height="35">
     </a>
     <a class="logo-blog" href="<%= u.blogUrl() %>">Блог</a>
     <form class="header-search" action="<%= u.blogUrl('search/') %>" method="get" role="search">

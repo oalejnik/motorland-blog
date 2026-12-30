@@ -258,7 +258,7 @@ function saveBuffer(buf, mime, nameHint) {
   fs.mkdirSync(dir, { recursive: true });
   const file = `${slugify(nameHint || 'image').slice(0, 40) || 'image'}-${crypto.randomBytes(4).toString('hex')}${EXT[mime] || '.jpg'}`;
   fs.writeFileSync(path.join(dir, file), buf);
-  return '/uploads/' + rel.split(path.sep).join('/') + '/' + file;
+  return `${config.uploadsPath}/${rel.split(path.sep).join('/')}/${file}`;
 }
 
 async function localizeImage(url, nameHint, warnings, download) {

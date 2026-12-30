@@ -1,7 +1,7 @@
 <%- include('_head') %>
 <div class="page-top"><h1>Настройки</h1></div>
 <% if (error) { %><div class="alert"><%= error %></div><% } %>
-<form method="post" action="/admin/settings" class="panel">
+<form method="post" action="<%= adminPath %>/settings" class="panel">
   <input type="hidden" name="_csrf" value="<%= csrf %>">
   <h2>Общие</h2>
   <div class="grid-2">
@@ -14,7 +14,7 @@
   <button class="btn btn-primary" type="submit">Сохранить</button>
 </form>
 
-<form method="post" action="/admin/settings/ai" class="panel" id="ai">
+<form method="post" action="<%= adminPath %>/settings/ai" class="panel" id="ai">
   <input type="hidden" name="_csrf" value="<%= csrf %>">
   <h2>DeepSeek — помощник для статей</h2>
   <div class="grid-2">
@@ -27,7 +27,7 @@
 </form>
 
 <div class="grid-2">
-  <form method="post" action="/admin/settings/password" class="panel">
+  <form method="post" action="<%= adminPath %>/settings/password" class="panel">
     <input type="hidden" name="_csrf" value="<%= csrf %>">
     <h2>Смена пароля</h2>
     <label class="field"><span>Текущий пароль</span><input type="password" name="current_password" required autocomplete="current-password"></label>
@@ -41,11 +41,11 @@
     <ul class="plain-list">
       <% users.forEach(us => { %>
       <li class="row-between"><span><b><%= us.username %></b> <span class="sub">с <%= u.formatDate(us.created_at) %></span></span>
-        <% if (us.id !== user.id) { %><form method="post" action="/admin/settings/users/<%= us.id %>/delete" data-confirm="Удалить пользователя <%= us.username %>?"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="link danger" type="submit">Удалить</button></form><% } else { %><span class="sub">это вы</span><% } %>
+        <% if (us.id !== user.id) { %><form method="post" action="<%= adminPath %>/settings/users/<%= us.id %>/delete" data-confirm="Удалить пользователя <%= us.username %>?"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="link danger" type="submit">Удалить</button></form><% } else { %><span class="sub">это вы</span><% } %>
       </li>
       <% }) %>
     </ul>
-    <form method="post" action="/admin/settings/users" class="inline-form">
+    <form method="post" action="<%= adminPath %>/settings/users" class="inline-form">
       <input type="hidden" name="_csrf" value="<%= csrf %>">
       <input name="username" placeholder="Логин" required pattern="[a-zA-Z0-9_.\-]{3,60}">
       <input type="password" name="password" placeholder="Пароль (от 8 символов)" required minlength="8" autocomplete="new-password">

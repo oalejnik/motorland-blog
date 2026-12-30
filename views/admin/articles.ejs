@@ -1,7 +1,7 @@
 <%- include('_head') %>
 <div class="page-top">
   <h1>Статьи <small class="muted"><%= total %></small></h1>
-  <div class="page-actions"><a class="btn" href="/admin/articles/import">⇪ Загрузить из файла</a><a class="btn btn-ai" href="/admin/articles/ai">✦ Создать с DeepSeek</a><a class="btn btn-primary" href="/admin/articles/new">+ Добавить статью</a></div>
+  <div class="page-actions"><a class="btn" href="<%= adminPath %>/articles/import">⇪ Загрузить из файла</a><a class="btn btn-ai" href="<%= adminPath %>/articles/ai">✦ Создать с DeepSeek</a><a class="btn btn-primary" href="<%= adminPath %>/articles/new">+ Добавить статью</a></div>
 </div>
 <div class="panel">
   <form class="filters" method="get">
@@ -21,7 +21,7 @@
       <% subtopics.forEach(st => { %><option value="<%= st.id %>" data-topic="<%= st.topic_id %>" <%= filters.subtopicId === st.id ? 'selected' : '' %>><%= st.name %></option><% }) %>
     </select></label>
     <button class="btn" type="submit">Найти</button>
-    <% if (filters.q || filters.status || filters.topicId || filters.subtopicId) { %><a href="/admin/articles">Сбросить</a><% } %>
+    <% if (filters.q || filters.status || filters.topicId || filters.subtopicId) { %><a href="<%= adminPath %>/articles">Сбросить</a><% } %>
   </form>
   <%- include('_articles-table', { items }) %>
   <% if (pages > 1) { %>

@@ -1,11 +1,11 @@
 <%- include('_head') %>
 <% const curTopic = topics.find(t => t.id === Number(item.topic_id)); %>
-<form method="post" action="/admin/subtopics/<%= item.id || 'new' %>" class="form-stack" data-slug-form>
+<form method="post" action="<%= adminPath %>/subtopics/<%= item.id || 'new' %>" class="form-stack" data-slug-form>
   <input type="hidden" name="_csrf" value="<%= csrf %>">
   <div class="page-top">
     <h1><%= item.id ? item.name : 'Новая подтема' %></h1>
     <div class="page-actions">
-      <a class="btn" href="/admin/subtopics">← К списку</a>
+      <a class="btn" href="<%= adminPath %>/subtopics">← К списку</a>
       <% if (item.id && curTopic) { %><a class="btn" href="<%= u.blogUrl(curTopic.slug + '/' + item.slug + '/') %>" target="_blank">Открыть ↗</a><% } %>
       <button class="btn btn-primary" type="submit">Сохранить</button>
     </div>
@@ -43,7 +43,7 @@
   </div>
 </form>
 <% if (item.id) { %>
-<form method="post" action="/admin/subtopics/<%= item.id %>/delete" class="danger-zone" data-confirm="Удалить подтему «<%= item.name %>»?">
+<form method="post" action="<%= adminPath %>/subtopics/<%= item.id %>/delete" class="danger-zone" data-confirm="Удалить подтему «<%= item.name %>»?">
   <input type="hidden" name="_csrf" value="<%= csrf %>">
   <button class="btn btn-danger" type="submit">Удалить подтему</button>
   <span class="hint">Удалить можно только подтему без статей.</span>

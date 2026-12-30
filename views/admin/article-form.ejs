@@ -14,15 +14,15 @@
       </div>
     </div>`;
 %>
-<form method="post" action="/admin/articles/<%= item.id || 'new' %>" class="form-stack" id="article-form" data-slug-form>
+<form method="post" action="<%= adminPath %>/articles/<%= item.id || 'new' %>" class="form-stack" id="article-form" data-slug-form>
   <input type="hidden" name="_csrf" value="<%= csrf %>">
   <input type="hidden" name="body_json" id="body_json" value="<%= item.body_json %>">
   <input type="hidden" name="_after" value="">
   <div class="page-top sticky-top">
     <h1 class="ellipsis"><%= item.id ? item.title : 'Новая статья' %></h1>
     <div class="page-actions">
-      <a class="btn" href="/admin/articles">← К списку</a>
-      <% if (item.id) { %><a class="btn" href="/admin/articles/<%= item.id %>/preview" target="_blank">Предпросмотр</a><% } %>
+      <a class="btn" href="<%= adminPath %>/articles">← К списку</a>
+      <% if (item.id) { %><a class="btn" href="<%= adminPath %>/articles/<%= item.id %>/preview" target="_blank">Предпросмотр</a><% } %>
       <% if (item.id && typeof isPublished !== 'undefined' && isPublished) { %><a class="btn" href="<%= item.url %>" target="_blank">На сайте ↗</a><% } %>
       <button class="btn" type="submit" data-after="preview">Сохранить и просмотреть</button>
       <button class="btn btn-primary" type="submit">Сохранить</button>
@@ -127,27 +127,27 @@
       <section class="panel email-panel" id="email-panel">
         <h2>E-mail рассылка</h2>
         <% if (!mailConfigured) { %>
-          <p class="hint">Почта ещё не настроена — <a href="/admin/mail">настроить</a>. Статья в любом случае попадёт в еженедельный дайджест.</p>
+          <p class="hint">Почта ещё не настроена — <a href="<%= adminPath %>/mail">настроить</a>. Статья в любом случае попадёт в еженедельный дайджест.</p>
         <% } else if (!item.id) { %>
           <p class="hint">Сохраните статью — после этого здесь появится кнопка отправки письма подписчикам.</p>
         <% } else if (campActive) { %>
-          <p class="tg-status ok">✉ Письмо рассылается: отправлено <%= camp.sent %> из <%= camp.total %> — <a href="/admin/mail/campaigns/<%= camp.id %>">подробнее</a></p>
+          <p class="tg-status ok">✉ Письмо рассылается: отправлено <%= camp.sent %> из <%= camp.total %> — <a href="<%= adminPath %>/mail/campaigns/<%= camp.id %>">подробнее</a></p>
         <% } else if (item.email_sent_at) { %>
-          <p class="tg-status ok">✓ Разослано <%= u.formatDate(item.email_sent_at) %> в <%= item.email_sent_at.slice(11, 16) %><% if (camp) { %>: <%= camp.sent %> писем<% if (camp.stats) { %> · открыли <%= camp.stats.opened %> (<%= camp.stats.openRate %>%) · перешли <%= camp.stats.clicked %> (<%= camp.stats.clickRate %>%)<% } %> — <a href="/admin/mail/campaigns/<%= camp.id %>">статистика</a><% } %></p>
+          <p class="tg-status ok">✓ Разослано <%= u.formatDate(item.email_sent_at) %> в <%= item.email_sent_at.slice(11, 16) %><% if (camp) { %>: <%= camp.sent %> писем<% if (camp.stats) { %> · открыли <%= camp.stats.opened %> (<%= camp.stats.openRate %>%) · перешли <%= camp.stats.clicked %> (<%= camp.stats.clickRate %>%)<% } %> — <a href="<%= adminPath %>/mail/campaigns/<%= camp.id %>">статистика</a><% } %></p>
           <button class="btn btn-sm" type="submit" form="email-send" name="again" value="1" data-send-confirm="Письмо об этой статье УЖЕ разослано <%= u.formatDate(item.email_sent_at) %>. Разослать его ещё раз всем подписчикам (<%= subscribersCount %>)?">Разослать повторно</button>
         <% } else if (item.send_to_email) { %>
           <p class="tg-status plan">⏱ Письмо уйдёт подписчикам в момент публикации статьи<%= item.status === 'published' ? ' — ' + u.formatDate(item.published_at) + ' в ' + item.published_at.slice(11, 16) : '' %>.</p>
           <button class="btn btn-sm" type="submit" form="email-cancel">Отменить отправку</button>
         <% } else { %>
           <button class="btn btn-send" type="submit" form="email-send" data-send-confirm="<%= planned ? 'Запланировать письмо об этой статье? Оно уйдёт подписчикам (' + subscribersCount + ') в момент публикации.' : 'Разослать письмо об этой статье всем подписчикам (' + subscribersCount + ')? Отменить отправку после начала будет нельзя.' %>"><%= planned ? '⏱ Запланировать письмо подписчикам' : '✉ Отправить подписчикам' %></button>
-          <p class="hint">Подписчиков: <b><%= subscribersCount %></b>. Письмо уходит только по кнопке, один раз.<%= planned ? ' Статья ещё не опубликована — письмо уйдёт в момент публикации.' : '' %> <a href="/admin/mail/preview?type=article&id=<%= item.id %>" target="_blank">Как выглядит письмо ↗</a> Если не отправлять — статья попадёт в еженедельный дайджест.</p>
+          <p class="hint">Подписчиков: <b><%= subscribersCount %></b>. Письмо уходит только по кнопке, один раз.<%= planned ? ' Статья ещё не опубликована — письмо уйдёт в момент публикации.' : '' %> <a href="<%= adminPath %>/mail/preview?type=article&id=<%= item.id %>" target="_blank">Как выглядит письмо ↗</a> Если не отправлять — статья попадёт в еженедельный дайджест.</p>
         <% } %>
       </section>
 
       <section class="panel tg-panel" id="tg-panel">
         <h2>Telegram</h2>
         <% if (!tgConfigured) { %>
-          <p class="hint">Бот и канал ещё не настроены — <a href="/admin/telegram">настроить</a>.</p>
+          <p class="hint">Бот и канал ещё не настроены — <a href="<%= adminPath %>/telegram">настроить</a>.</p>
         <% } else if (!item.id) { %>
           <p class="hint">Сохраните статью — после этого здесь появится кнопка отправки поста в канал.</p>
         <% } else if (item.tg_sent_at) { %>
@@ -161,10 +161,10 @@
           <p class="tg-status plan">⏱ Пост уйдёт в канал в момент публикации статьи<%= item.status === 'published' ? ' — ' + u.formatDate(item.published_at) + ' в ' + item.published_at.slice(11, 16) : '' %>.</p>
           <button class="btn btn-sm" type="submit" form="tg-cancel">Отменить отправку</button>
         <% } else { %>
-          <button class="btn btn-send" type="submit" form="tg-send" data-send-confirm="<%= planned ? 'Запланировать пост в Telegram? Он уйдёт в канал в момент публикации статьи.' : 'Отправить пост об этой статье в Telegram-канал?' %>"><img src="/static/img/telegram.png?v=2" alt="" width="18" height="18"> <%= planned ? 'Запланировать пост в Telegram' : 'Отправить в Telegram' %></button>
+          <button class="btn btn-send" type="submit" form="tg-send" data-send-confirm="<%= planned ? 'Запланировать пост в Telegram? Он уйдёт в канал в момент публикации статьи.' : 'Отправить пост об этой статье в Telegram-канал?' %>"><img src="<%= staticPath %>/img/telegram.png?v=2" alt="" width="18" height="18"> <%= planned ? 'Запланировать пост в Telegram' : 'Отправить в Telegram' %></button>
           <p class="hint">Пост: обложка, Title, Description и ссылка на статью. Уходит только по кнопке, один раз.<%= planned ? ' Статья ещё не опубликована — пост уйдёт в момент публикации.' : '' %></p>
         <% } %>
-        <% if (tgConfigured && !publicSite) { %><p class="tg-status err">Адрес сайта сейчас <b><%= siteUrl %></b> — Telegram не делает такие ссылки кликабельными. <a href="/admin/telegram">Подробнее</a></p><% } %>
+        <% if (tgConfigured && !publicSite) { %><p class="tg-status err">Адрес сайта сейчас <b><%= siteUrl %></b> — Telegram не делает такие ссылки кликабельными. <a href="<%= adminPath %>/telegram">Подробнее</a></p><% } %>
       </section>
 
       <section class="panel">
@@ -184,17 +184,17 @@
 
 <% if (item.id) { %>
 <div class="danger-zone">
-  <a class="btn" href="/admin/articles/<%= item.id %>/export.md">Скачать в формате шаблона (.md)</a>
-  <form method="post" action="/admin/articles/<%= item.id %>/duplicate"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn" type="submit">Создать копию</button></form>
-  <form method="post" action="/admin/articles/<%= item.id %>/delete" data-confirm="Удалить статью «<%= item.title %>» безвозвратно?"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-danger" type="submit">Удалить статью</button></form>
+  <a class="btn" href="<%= adminPath %>/articles/<%= item.id %>/export.md">Скачать в формате шаблона (.md)</a>
+  <form method="post" action="<%= adminPath %>/articles/<%= item.id %>/duplicate"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn" type="submit">Создать копию</button></form>
+  <form method="post" action="<%= adminPath %>/articles/<%= item.id %>/delete" data-confirm="Удалить статью «<%= item.title %>» безвозвратно?"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-danger" type="submit">Удалить статью</button></form>
 </div>
 <% } %>
 
 <% if (item.id) { %>
-<form id="email-send" method="post" action="/admin/articles/<%= item.id %>/email"><input type="hidden" name="_csrf" value="<%= csrf %>"></form>
-<form id="email-cancel" method="post" action="/admin/articles/<%= item.id %>/email/cancel"><input type="hidden" name="_csrf" value="<%= csrf %>"></form>
-<form id="tg-send" method="post" action="/admin/articles/<%= item.id %>/telegram"><input type="hidden" name="_csrf" value="<%= csrf %>"></form>
-<form id="tg-cancel" method="post" action="/admin/articles/<%= item.id %>/telegram/cancel"><input type="hidden" name="_csrf" value="<%= csrf %>"></form>
+<form id="email-send" method="post" action="<%= adminPath %>/articles/<%= item.id %>/email"><input type="hidden" name="_csrf" value="<%= csrf %>"></form>
+<form id="email-cancel" method="post" action="<%= adminPath %>/articles/<%= item.id %>/email/cancel"><input type="hidden" name="_csrf" value="<%= csrf %>"></form>
+<form id="tg-send" method="post" action="<%= adminPath %>/articles/<%= item.id %>/telegram"><input type="hidden" name="_csrf" value="<%= csrf %>"></form>
+<form id="tg-cancel" method="post" action="<%= adminPath %>/articles/<%= item.id %>/telegram/cancel"><input type="hidden" name="_csrf" value="<%= csrf %>"></form>
 <% } %>
 
 <template id="faq-tpl">
@@ -209,7 +209,7 @@
     <div class="modal-head"><b>Внутренняя ссылка</b><button type="button" class="icon-btn" data-close>✕</button></div>
     <input type="search" id="link-search" placeholder="Статья, тема, подтема, категория каталога или страница…" autocomplete="off">
     <div class="link-results" id="link-results"></div>
-    <div class="modal-foot"><input id="link-manual" placeholder="или вставьте адрес вручную, например /blog/…"><button type="button" class="btn btn-primary btn-sm" id="link-manual-ok">Вставить</button></div>
+    <div class="modal-foot"><input id="link-manual" placeholder="или вставьте адрес вручную, например <%= u.blogUrl() %>…"><button type="button" class="btn btn-primary btn-sm" id="link-manual-ok">Вставить</button></div>
   </div>
 </div>
 
@@ -218,10 +218,10 @@
   window.ARTICLES = <%- JSON.stringify(allArticles.map(a => ({ id: a.id, title: a.title, topic: a.topic, status: a.status }))).replace(/</g, '\\u003c') %>;
   window.BLOG_BASE = <%- JSON.stringify(u.blogUrl()) %>;
 </script>
-<script src="/static/vendor/editorjs/editorjs/dist/editorjs.umd.js"></script>
-<script src="/static/vendor/editorjs/header/dist/header.umd.js"></script>
-<script src="/static/vendor/editorjs/list/dist/editorjs-list.umd.js"></script>
-<script src="/static/vendor/editorjs/table/dist/table.umd.js"></script>
-<script src="/static/admin/editor-tools.js?v=<%= appVersion %>"></script>
-<script src="/static/admin/article.js?v=<%= appVersion %>"></script>
+<script src="<%= staticPath %>/vendor/editorjs/editorjs/dist/editorjs.umd.js"></script>
+<script src="<%= staticPath %>/vendor/editorjs/header/dist/header.umd.js"></script>
+<script src="<%= staticPath %>/vendor/editorjs/list/dist/editorjs-list.umd.js"></script>
+<script src="<%= staticPath %>/vendor/editorjs/table/dist/table.umd.js"></script>
+<script src="<%= staticPath %>/admin/editor-tools.js?v=<%= appVersion %>"></script>
+<script src="<%= staticPath %>/admin/article.js?v=<%= appVersion %>"></script>
 <%- include('_foot') %>

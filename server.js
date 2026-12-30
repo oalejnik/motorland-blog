@@ -22,7 +22,12 @@ app.disable('x-powered-by');
 app.use((req, res, next) => {
   res.set('X-Content-Type-Options', 'nosniff');
   res.set('Referrer-Policy', 'strict-origin-when-cross-origin');
-  if (req.path.startsWith('/admin')) res.set('X-Frame-Options', 'SAMEORIGIN');
+
+  if (req.path.startsWith(config.adminPath))
+  {
+    res.set('X-Frame-Options', 'SAMEORIGIN');
+  }
+
   next();
 });
 // Проверка работоспособности для скриптов установки и мониторинга
@@ -36,9 +41,9 @@ app.use(express.json({ limit: '5mb' }));
 app.use(cookieParser());
 
 const staticOpts = { maxAge: config.isProd ? '7d' : 0 };
-app.use('/static', express.static(path.join(__dirname, 'public'), staticOpts));
-app.use('/uploads', express.static(config.uploadsDir, { maxAge: config.isProd ? '30d' : 0 }));
-app.use('/static/vendor/editorjs', express.static(path.join(__dirname, 'node_modules/@editorjs'), staticOpts));
+app.use(config.staticPath, express.static(path.join(__dirname, 'public'), staticOpts));
+app.use(config.uploadsPath, express.static(config.uploadsDir, { maxAge: config.isProd ? '30d' : 0 }));
+app.use(`${config.staticPath}/vendor/editorjs`, express.static(path.join(__dirname, 'node_modules/@editorjs'), staticOpts));
 
 // Общие переменные для шаблонов
 app.use((req, res, next) => {
@@ -46,6 +51,8 @@ app.use((req, res, next) => {
   res.locals.appVersion = require('./package.json').version;
   res.locals.toneOf = (id, name) => util.tagTone(name);
   res.locals.s = settings.all();
+  res.locals.adminPath = config.adminPath;
+  res.locals.staticPath = config.staticPath;
   res.locals.basePath = config.basePath;
   res.locals.siteUrl = config.siteUrl;
   res.locals.currentPath = req.path;
@@ -54,19 +61,24 @@ app.use((req, res, next) => {
 
 // Аналитика рассылок: пиксель открытия и переход по ссылке из письма
 const PIXEL = Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', 'base64');
-app.get('/m/o/:file', (req, res) => {
+app.get(`${config.servicePath}/m/o/:file`, (req, res) => {
   const m = /^(\d+)-([a-f0-9]{16})\.gif$/.exec(req.params.file);
   if (m) { try { require('./src/mailer').recordOpen(m[1], m[2]); } catch (e) { console.error('[mail] open:', e.message); } }
   res.set({ 'Content-Type': 'image/gif', 'Cache-Control': 'no-store, no-cache, must-revalidate, private', Pragma: 'no-cache' }).send(PIXEL);
 });
-app.get('/m/c/:rid/:sig', (req, res) => {
+app.get(`${config.servicePath}/m/c/:rid/:sig`, (req, res) => {
   let url = null;
   try { url = require('./src/mailer').recordClick(req.params.rid, req.params.sig, req.query.u); } catch (e) { console.error('[mail] click:', e.message); }
-  if (!url) return res.redirect(302, config.siteUrl + config.basePath + '/');
+
+  if (!url)
+  {
+    return res.redirect(302, util.absUrl(util.blogUrl()));
+  }
+
   res.set('Cache-Control', 'no-store').redirect(302, url);
 });
 
-app.use('/admin', require('./src/routes/admin'));
+app.use(config.adminPath, require('./src/routes/admin'));
 app.use(require('./src/routes/public'));
 
 app.use((req, res) => {
@@ -78,10 +90,12 @@ app.use((err, req, res, next) => { // eslint-disable-line no-unused-vars
   res.status(500).send('Внутренняя ошибка сервера');
 });
 
-if (require.main === module) {
-  app.listen(config.port, () => {
-    console.log(`Блог запущен: http://localhost:${config.port}${config.basePath}/`);
-    console.log(`Админ-панель: http://localhost:${config.port}/admin/`);
+if (require.main === module)
+{
+  app.listen(config.port, config.host, () =>
+  {
+    console.log(`Блог запущен: ${config.siteUrl}${config.basePath}/`);
+    console.log(`Админ-панель: ${config.siteUrl}${config.adminPath}/`);
     require('./src/feed').startScheduler();
     require('./src/telegram').startScheduler();
     require('./src/mailer').startScheduler();

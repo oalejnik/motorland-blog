@@ -1,7 +1,7 @@
 <%- include('_head') %>
 <div class="page-top">
   <h1>Подтемы</h1>
-  <a class="btn btn-primary" href="/admin/subtopics/new<%= topicId ? '?topic=' + topicId : '' %>">+ Добавить подтему</a>
+  <a class="btn btn-primary" href="<%= adminPath %>/subtopics/new<%= topicId ? '?topic=' + topicId : '' %>">+ Добавить подтему</a>
 </div>
 <div class="panel">
   <form class="filters" method="get">
@@ -11,7 +11,7 @@
       <% topics.forEach(t => { %><option value="<%= t.id %>" <%= topicId === t.id ? 'selected' : '' %>><%= t.name %></option><% }) %>
     </select></label>
     <button class="btn" type="submit">Найти</button>
-    <% if (q || topicId) { %><a href="/admin/subtopics">Сбросить</a><% } %>
+    <% if (q || topicId) { %><a href="<%= adminPath %>/subtopics">Сбросить</a><% } %>
   </form>
   <% if (q) { %><p class="hint">Найдено подтем: <b><%= subtopics.length %></b></p><% } %>
   <% if (!subtopics.length) { %><div class="empty"><%= q ? 'По запросу «' + q + '» подтемы не найдены.' : 'Подтем пока нет.' %></div><% } else { %>
@@ -21,13 +21,13 @@
     <tbody>
     <% subtopics.forEach(s => { %>
       <tr data-search="<%= (s.name + ' ' + (s.h1 || '') + ' ' + s.slug + ' ' + s.topic_name).toLowerCase() %>">
-        <td><a href="/admin/topics/<%= s.topic_id %>"><%= s.topic_name %></a></td>
-        <td><a class="strong" href="/admin/subtopics/<%= s.id %>"><%= s.name %></a></td>
+        <td><a href="<%= adminPath %>/topics/<%= s.topic_id %>"><%= s.topic_name %></a></td>
+        <td><a class="strong" href="<%= adminPath %>/subtopics/<%= s.id %>"><%= s.name %></a></td>
         <td><a class="sub" href="<%= s.url %>" target="_blank"><%= s.url %></a></td>
         <td><%= s.published_count %> / <%= s.article_count %></td>
         <td><%= s.sort_order %></td>
         <td><%= s.is_visible ? '✓' : '— Скрыта' %></td>
-        <td class="actions"><a href="/admin/subtopics/<%= s.id %>">Изменить</a></td>
+        <td class="actions"><a href="<%= adminPath %>/subtopics/<%= s.id %>">Изменить</a></td>
       </tr>
     <% }) %>
     </tbody>

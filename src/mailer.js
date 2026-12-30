@@ -81,7 +81,7 @@ function layout({ title, preheader, body, footerNote }) {
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:#ffffff;border-radius:8px;overflow:hidden;font-family:${FONT};color:${C.ink};">
 <tr><td style="background:${C.blue};height:6px;font-size:0;line-height:0;">&nbsp;</td></tr>
 <tr><td style="padding:22px 28px 14px;border-bottom:1px solid ${C.line};">
-  <a href="${escapeHtml(withUtm(absUrl(blogUrl()), 'logo'))}" style="text-decoration:none;"><img src="${absUrl('/static/img/logo.png')}" width="190" alt="${escapeHtml(s.site_name)}" style="display:block;border:0;width:190px;height:auto;"></a>
+  <a href="${escapeHtml(withUtm(absUrl(blogUrl()), 'logo'))}" style="text-decoration:none;"><img src="${absUrl(`${config.staticPath}/img/logo.png`)}" width="190" alt="${escapeHtml(s.site_name)}" style="display:block;border:0;width:190px;height:auto;"></a>
 </td></tr>
 ${body}
 <tr><td style="padding:20px 28px 26px;background:#fafbfd;border-top:1px solid ${C.line};font-size:12px;line-height:1.6;color:${C.muted};">
@@ -194,10 +194,10 @@ const trackingEnabled = () => isPublicUrl(config.siteUrl);
 
 /** Подменяет ссылки письма на ссылки через блог и добавляет невидимый пиксель открытия */
 function addTracking(html, rid) {
-  const base = config.siteUrl;
+  const base = `${config.siteUrl}${config.servicePath}`;
   const out = html.replace(/href="(https?:\/\/[^"]+)"/g, (m, raw) => {
     const url = unescapeAttr(raw);
-    if (url.includes('/unsubscribe/') || url.startsWith(base + '/m/')) return m;
+    if (url.includes('/unsubscribe/') || url.startsWith(`${base}/m/`)) return m;
     return `href="${escapeHtml(`${base}/m/c/${rid}/${sign(rid + '|' + url)}?u=${encodeURIComponent(url)}`)}"`;
   });
   const pixel = `<img src="${base}/m/o/${rid}-${sign('o' + rid)}.gif" width="1" height="1" alt="" style="display:block;width:1px;height:1px;border:0;">`;
